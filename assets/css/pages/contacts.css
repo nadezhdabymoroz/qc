@@ -1,0 +1,248 @@
+/* =========================================================
+   СТРАНИЦА «КОНТАКТЫ» (/contacts/)
+   Размеры из макета Figma: 1920 — vw (1px = .0521vw), ≤1366 — по кадру 1366
+   (1px = .0732vw), ≤1024 — px по кадру 768, ≤600 — px по кадру 320.
+   ========================================================= */
+
+
+/* ---------- Текст с «перекатом» при наведении ----------
+   Видимый текст — две копии в псевдоэлементах: серая уезжает вверх, снизу приходит зелёная. */
+.ct-roll {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: .28em;
+    margin-bottom: -.28em;
+    color: transparent;
+}
+/* копии высотой с сам блок (вместе с запасом под хвосты букв); вторая стоит ниже с зазором,
+   чтобы её верхние элементы букв не заглядывали в блок */
+.ct-roll::before,
+.ct-roll::after {
+    content: attr(data-text);
+    content: attr(data-text) / "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 100%;
+    color: #444;
+    transition: transform .7s var(--ease-expo);
+}
+.ct-roll::after {
+    top: calc(100% + .2em);
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ---------- Первый экран: заголовок и список контактов ---------- */
+.cthero .container { padding-top: 8.85vw; }
+.cthero .crumbs { margin-bottom: 1.25vw; }
+.cthero__title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--h1);
+    line-height: .857;
+    letter-spacing: -.03em;
+}
+.cthero__title .line > span {
+    width: fit-content;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-right: .05em;
+}
+
+.ct-list { margin-top: 4.17vw; }
+.ct-row { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 1.25vw 0; }
+.ct-row__rule { position: absolute; left: 0; right: 0; top: 0; }
+.ct-row__label { margin: 0; align-self: start; }
+.ct-row__label i { transition: transform .6s var(--ease-expo); }
+.ct-items { margin-left: .57vw; }
+.ct-item { position: relative; }
+.ct-item + .ct-item { margin-top: 1.25vw; padding-top: 1.25vw; }
+/* линия между контактами внутри строки прорисовывается вместе с появлением */
+.ct-item + .ct-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: rgba(68, 68, 68, .12);
+    transform-origin: left center;
+}
+.js .ct-item + .ct-item::before { transform: scaleX(0); }
+.js .ct-item.is-in + .ct-item.is-in::before,
+.js .ct-item + .ct-item.is-in::before { transform: scaleX(1); transition: transform 1.4s var(--ease-io) calc(var(--i, 0) * 60ms); }
+
+.ct-link { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .83vw; padding-right: 4.5vw; }
+.ct-link__sub { font-size: .83vw; line-height: 1.2; color: rgba(68, 68, 68, .88); }
+.ct-link__val { font-size: 1.67vw; line-height: 1; letter-spacing: -.04em; color: #444; }
+/* круг с галочкой справа: выезжает при наведении */
+.ct-link__go {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: .63vw;
+    font-size: .83vw;
+    color: var(--c-green);
+    pointer-events: none;
+}
+.ct-link__dot {
+    display: grid;
+    place-items: center;
+    width: 2.3vw;
+    height: 2.3vw;
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 50%;
+    background: var(--grad);
+    color: #fff;
+    opacity: 0;
+    transform: translate3d(-1vw, 0, 0) scale(.5);
+    transition: opacity .35s ease, transform var(--fill-out);
+}
+.ct-link__dot svg { width: 1.1vw; height: 1.1vw; min-width: 14px; min-height: 14px; }
+.ct-link__hint { opacity: 0; transform: translate3d(.6vw, 0, 0); transition: opacity .35s ease, transform .7s var(--ease-expo); }
+@media (hover: hover) {
+    .ct-link:hover .ct-roll::before,
+    .ct-link:hover .ct-roll::after { transform: translate3d(0, calc(-100% - .2em), 0); }
+    .ct-link { --sway-delay: .5s; }
+    .ct-link:hover .ct-link__dot { opacity: 1; transform: none; transition: opacity .35s ease, transform var(--fill-in); }
+    .ct-link:hover .ct-link__hint { opacity: 1; transform: none; transition-delay: .05s; }
+    .ct-row:hover .ct-row__label i { transform: scale(1.5); }
+}
+.ct-link:focus-visible { outline-offset: 6px; }
+
+/* ---------- Инвестируйте с Quantum Capital ---------- */
+.ctcta__inner { display: flex; flex-direction: column; align-items: center; padding-top: .26vw; text-align: center; }
+.ctcta__title .line > span { width: fit-content; margin: 0 auto -.24em; }
+.ctcta__media {
+    position: relative;
+    width: 28.65vw;
+    aspect-ratio: 550 / 377;
+    margin-top: 4.17vw;
+    border-radius: .42vw;
+    overflow: hidden;
+    background: #dedede;
+    transform: translateZ(0);
+}
+.ctcta__pic { position: absolute; inset: -7.5% -3%; will-change: transform; }
+.ctcta__pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+/* появление: фото открывается шторкой снизу и «оседает» из приближения */
+.js .ctcta__media { clip-path: inset(100% 0 0 0); }
+.js .ctcta__pic img { transform: scale(1.25); }
+.js .ctcta__media.is-in { clip-path: inset(0 0 0 0); transition: clip-path 1.4s var(--ease-io); }
+.js .ctcta__media.is-in .ctcta__pic img { transform: none; transition: transform 2s var(--ease-expo); }
+.ctcta__sub { margin-top: 2.08vw; color: rgba(68, 68, 68, .88); }
+.ctcta__mail {
+    position: relative;
+    margin-top: .94vw;
+    font-size: 3.33vw;
+    line-height: .9;
+    letter-spacing: -.03em;
+}
+.ctcta__mail-txt {
+    display: block;
+    /* запас, чтобы градиент не обрезал хвосты букв сверху, снизу и справа */
+    padding: .12em .05em .2em;
+    margin: -.12em -.05em -.2em;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+/* подчёркивание прорисовывается при наведении */
+.ctcta__mail::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -.2em;
+    height: 2px;
+    background: var(--grad);
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform .8s var(--ease-expo);
+}
+@media (hover: hover) {
+    .ctcta__mail:hover::after { transform: scaleX(1); transform-origin: left center; }
+}
+
+/* =========================================================
+   АДАПТИВ
+   ========================================================= */
+@media (max-width: 1366px) {
+
+    .cthero .container { padding-top: 10.69vw; }
+    .cthero .crumbs { margin-bottom: 1.76vw; }
+    .ct-list { margin-top: 4.69vw; }
+    .ct-row { padding: 1.76vw 0; }
+    .ct-items { margin-left: .73vw; }
+    .ct-item + .ct-item { margin-top: 1.76vw; padding-top: 1.76vw; }
+    .ct-link { gap: 1.17vw; padding-right: 6vw; }
+    .ct-link__sub, .ct-link__go { font-size: 1.17vw; }
+    .ct-link__val { font-size: 2.34vw; }
+    .ct-link__dot { width: 3.2vw; height: 3.2vw; }
+    .ct-link__dot svg { width: 1.55vw; height: 1.55vw; }
+
+    .ctcta__media { width: 40.26vw; margin-top: 5.86vw; border-radius: .59vw; }
+    .ctcta__sub { margin-top: 2.93vw; }
+    .ctcta__mail { margin-top: 1.32vw; font-size: 4.69vw; }
+}
+
+@media (max-width: 1024px) {
+
+    .cthero .container { padding-top: 140px; }
+    .cthero .crumbs { margin-bottom: 20px; }
+    .cthero__title { line-height: .9; }
+    .ct-list { margin-top: 40px; }
+    .ct-row { grid-template-columns: 39% 1fr; padding: 24px 0; }
+    .ct-items { margin-left: 0; }
+    .ct-item + .ct-item { margin-top: 24px; padding-top: 24px; }
+    .ct-link { gap: 16px; padding-right: 56px; }
+    .ct-link__sub { font-size: 14px; }
+    .ct-link__val { font-size: 24px; }
+    .ct-link__go { font-size: 13px; gap: 8px; }
+    .ct-link__dot { width: 40px; height: 40px; }
+    .ct-link__dot svg { width: 16px; height: 16px; }
+    .ct-link__hint { display: none; }
+
+    .ctcta__media { width: min(550px, 100%); margin-top: 64px; border-radius: 8px; }
+    .ctcta__sub { margin-top: 32px; }
+    .ctcta__mail { margin-top: 18px; font-size: 48px; letter-spacing: -.05em; }
+}
+
+@media (max-width: 600px) {
+
+    .cthero .container { padding-top: 105px; }
+    .cthero .crumbs { margin-bottom: 16px; }
+    .ct-list { margin-top: 32px; }
+    /* по макету 320 подписи строк скрыты, контакты — во всю ширину */
+    .ct-row { display: block; padding: 16px 0; }
+    .ct-row__label { display: none; }
+    .ct-item + .ct-item { margin-top: 16px; padding-top: 16px; }
+    .ct-link { gap: 16px; padding-right: 52px; }
+    .ct-link__sub { font-size: 14px; line-height: 1.3; }
+    .ct-link__val { font-size: 20px; }
+    .ct-link__dot { width: 36px; height: 36px; }
+
+    .ctcta__media { width: auto; align-self: stretch; margin: 32px calc(-1 * var(--gutter)) 0; aspect-ratio: 320 / 219; border-radius: 0; }
+    .ctcta__sub { margin-top: 24px; }
+    .ctcta__mail { margin-top: 16px; font-size: 20px; line-height: 1; letter-spacing: -.04em; }
+    .ctcta__mail::after { height: 1px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .js .ctcta__media { clip-path: none !important; }
+    .js .ctcta__pic img { transform: none !important; }
+    .js .ct-item + .ct-item::before { transform: none !important; }
+}

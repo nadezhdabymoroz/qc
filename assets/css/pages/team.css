@@ -1,0 +1,301 @@
+/* =========================================================
+   СТРАНИЦА «КОМАНДА И КАРЬЕРА» (/team/)
+   Размеры из макета Figma: 1920 — vw (1px = .0521vw), ≤1366 — по кадру 1366
+   (1px = .0732vw), ≤1024 — px по кадру 768, ≤600 — px по кадру 320.
+   Общие блоки (вакансии, обратная связь) — из style.css, здесь только поправки по макету.
+   ========================================================= */
+
+/* заголовки разделов на этой странице — стиль Heading/H1: 82px / .9 */
+
+/* ---------- Первый экран ---------- */
+.tmhero { position: relative; }
+.tmhero__inner { padding-top: 8.85vw; }
+.tmhero .crumbs { margin-bottom: 1.25vw; }
+.tmhero__title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--h1);
+    line-height: .857;
+    letter-spacing: -.03em;
+}
+.tmhero__title .line > span {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-right: .05em;
+}
+.tmhero__row { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-top: 4.17vw; padding: 1.67vw 0; }
+.tmhero__row .rule--top { position: absolute; left: 0; right: 0; top: 0; }
+.tmhero__row .sec-label { margin: 0; align-self: start; }
+.tmhero__text { max-width: 24.84vw; margin-left: .57vw; color: rgba(68, 68, 68, .88); }
+.tmhero__text p + p { margin-top: .42vw; }
+
+/* фото команды во всю ширину */
+.tmhero__media { position: relative; height: 53.75vw; margin-top: 1.25vw; overflow: hidden; background: #dcdcdc; }
+.tmhero__pic { position: absolute; left: 0; right: 0; top: -13%; bottom: -13%; will-change: transform; }
+.tmhero__pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+/* старт после прелоадера: шторка уходит вверх, фото «оседает» из лёгкого приближения */
+.tmhero__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--c-bg);
+    transform-origin: center top;
+    pointer-events: none;
+}
+.js .tmhero__pic img { transform: scale(1.18); }
+.is-ready .tmhero__pic img { transform: none; transition: transform 2.4s var(--ease-expo) .35s; }
+.is-ready .tmhero__media::after { transform: scaleY(0); transition: transform 1.5s var(--ease-io) .3s; }
+.no-js .tmhero__media::after { display: none; }
+
+/* ---------- Команда ---------- */
+.tm-slider { position: relative; }
+.tm-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 1.04vw;
+    row-gap: 4.17vw;
+    align-items: start;
+}
+/* «шахматка» как в макете: ряды через один сдвинуты на колонку */
+.tm-card:nth-child(4n + 1) { grid-column: 1; }
+.tm-card:nth-child(4n + 2) { grid-column: 3; }
+.tm-card:nth-child(4n + 3) { grid-column: 2; }
+.tm-card:nth-child(4n + 4) { grid-column: 4; }
+
+.tm-card { position: relative; will-change: transform; }
+.tm-card__img {
+    position: relative;
+    height: 25.63vw;
+    border-radius: .42vw;
+    overflow: hidden;
+    background: #dedede;
+    transform: translateZ(0); /* скругление не «мигает» при масштабировании фото */
+}
+.tm-card__pic { position: absolute; left: 0; right: 0; top: -5%; bottom: -5%; will-change: transform; }
+.tm-card__pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transform-origin: 50% 0;
+    transition: transform 1.2s var(--ease-expo);
+}
+.tm-card__body { position: relative; padding-top: .83vw; }
+.tm-card__name {
+    margin: 0;
+    font-size: 2.08vw;
+    line-height: .9;
+    font-weight: 500;
+    letter-spacing: -.05em;
+}
+.tm-card__name span {
+    display: block;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.tm-card__role { margin-top: .73vw; font-size: .83vw; line-height: 1.2; color: rgba(68, 68, 68, .8); }
+/* описание: в макете появляется при наведении под должностью (место под карточкой в «шахматке» свободно) */
+.tm-card__bio {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 2;
+    padding-top: .83vw;
+    font-size: .83vw;
+    line-height: 1.2;
+    color: rgba(68, 68, 68, .7);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, .8vw, 0);
+    transition: opacity .3s ease, transform .5s var(--ease-expo), visibility 0s .5s;
+    pointer-events: none;
+}
+@media (hover: hover) and (min-width: 1025px) {
+    .tm-card:hover .tm-card__pic img { transform: scale(1.126); }
+    .tm-card:hover .tm-card__bio {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        transition: opacity .6s ease .05s, transform .9s var(--ease-expo) .05s, visibility 0s 0s;
+    }
+}
+
+/* появление карточки: фото открывается шторкой снизу вверх, имя — построчно (splitHeads в sections.js) */
+.js .tm-card__img { clip-path: inset(100% 0 0 0); }
+.js .tm-card__pic img { transform: scale(1.3); }
+.js .tm-card__role { opacity: 0; transform: translate3d(0, .8vw, 0); }
+.js .tm-card.is-in .tm-card__img { clip-path: inset(0 0 0 0); transition: clip-path 1.3s var(--ease-io) var(--d, 0s); }
+.js .tm-card.is-in .tm-card__pic img { transform: none; transition: transform 1.8s var(--ease-expo) var(--d, 0s); }
+.js .tm-card__name.is-split.is-shown > .hl > span { transition-delay: calc(var(--d, 0s) + .3s + var(--l, 0) * 90ms); }
+.js .tm-card__name.is-shown + .tm-card__role { opacity: 1; transform: none; transition: opacity 1s ease calc(var(--d, 0s) + .5s), transform 1.2s var(--ease-expo) calc(var(--d, 0s) + .5s); }
+/* после появления — быстрый отклик на наведение без задержки */
+.js .tm-card.is-done .tm-card__pic img { transition: transform 1.2s var(--ease-expo); }
+@media (hover: hover) and (min-width: 1025px) {
+    .js .tm-card.is-in:hover .tm-card__pic img { transform: scale(1.126); }
+}
+
+/* стрелки ленты — только на телефоне */
+.tm-nav { display: none; }
+
+/* ---------- Фото на весь экран ---------- */
+.tmwide { position: relative; height: 56.25vw; overflow: hidden; background: #cfcfcf; }
+.tmwide__pic { position: absolute; left: 0; right: 0; top: -10%; bottom: -10%; will-change: transform; }
+.tmwide__pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.tmwide::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .2); pointer-events: none; }
+
+/* ---------- Вакансии и обратная связь: поправки по макету страницы ---------- */
+.page-team .acc__group li { font-size: .83vw; line-height: 1.2; }
+.page-team .acc__group li::before { margin-top: .4em; }
+
+/* =========================================================
+   АДАПТИВ
+   ========================================================= */
+@media (max-width: 1366px) {
+
+    .tmhero__inner { padding-top: 12.44vw; }
+    .tmhero .crumbs { margin-bottom: 1.76vw; }
+    .tmhero__row { margin-top: 4.69vw; padding: 2.34vw 0; }
+    .tmhero__text { max-width: 34.92vw; margin-left: .73vw; }
+    .tmhero__text p + p { margin-top: .59vw; }
+    .tmhero__media { height: 75.55vw; margin-top: 1.76vw; }
+
+    .tmteam .sec-top { padding-bottom: 4.1vw; }
+    /* по кадру 1366 — обычная сетка в 3 колонки */
+    .tm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.46vw; row-gap: 6.15vw; }
+    .tm-card:nth-child(n) { grid-column: auto; }
+    .tm-card__img { height: 33.53vw; border-radius: .59vw; }
+    .tm-card__body { padding-top: 1.17vw; }
+    .tm-card__name { font-size: 2.93vw; }
+    .tm-card__role { margin-top: 1.02vw; font-size: 1.17vw; }
+    /* под карточкой в сетке следующий ряд: описание — не длиннее трёх строк */
+    .tm-card__bio {
+        padding-top: 1.17vw;
+        font-size: 1.17vw;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .js .tm-card__role { transform: translate3d(0, 1.1vw, 0); }
+
+    .tmwide { height: 74.96vw; }
+
+    .page-team .jobs__title { font-size: 4.69vw; margin-bottom: 4.69vw; }
+    .page-team .jobs__body { padding-top: 1.76vw; }
+    .page-team .acc__head { font-size: 2.34vw; }
+    .page-team .acc__group li { font-size: 1.17vw; }
+}
+
+@media (max-width: 1024px) {
+    .page-team .sec-label { margin-bottom: 24px; }
+
+    .tmhero__inner { padding-top: 140px; }
+    .tmhero .crumbs { margin-bottom: 20px; }
+    .tmhero__title { line-height: .9; }
+    .tmhero__row { grid-template-columns: 323fr 405fr; margin-top: 40px; padding: 24px 0; }
+    .tmhero__row .sec-label { margin: 0; }
+    .tmhero__text { max-width: 394px; margin-left: 0; }
+    .tmhero__text p + p { margin-top: 8px; }
+    .tmhero__media { height: 58.33vw; margin-top: 0; }
+
+    .tmteam .sec-top { padding-bottom: 40px; }
+    .tm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; row-gap: 20px; }
+    .tm-card__img { height: auto; aspect-ratio: 354 / 380; border-radius: 8px; }
+    .tm-card__body { padding-top: 16px; }
+    .tm-card__name { font-size: 32px; }
+    .tm-card__role { margin-top: 14px; font-size: 14px; }
+    .tm-card__bio { display: none; }
+    .js .tm-card__role { transform: translate3d(0, 12px, 0); }
+
+    /* в макете планшета кадр вертикальный 770×1024 */
+    .tmwide { height: auto; aspect-ratio: 770 / 1024; }
+
+    .page-team .jobs__title { font-size: 48px; letter-spacing: -.05em; margin-bottom: 40px; }
+    .page-team .jobs__body { padding-top: 8px; }
+    .page-team .acc__head { font-size: 22px; }
+    .page-team .acc__group li { font-size: 14px; }
+}
+
+@media (max-width: 600px) {
+    .page-team .sec-label { margin-bottom: 24px; }
+
+    .tmhero__inner { padding-top: 105px; }
+    .tmhero .crumbs { margin-bottom: 16px; }
+    .tmhero__row { grid-template-columns: 1fr; gap: 14px; margin-top: 32px; padding: 24px 0 26px; }
+    .tmhero__row .sec-label { margin: 0; }
+    .tmhero__text { max-width: none; }
+    .tmhero__media { height: 58.44vw; }
+
+    /* лента-слайдер, как в макете 320: карточка во всю ширину, справа выглядывает следующая */
+    .tm-grid {
+        display: flex;
+        gap: 8px;
+        margin: 0 calc(-1 * var(--gutter));
+        padding: 0 var(--gutter);
+        align-items: flex-start;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        transition: height .6s var(--ease-expo);
+        scroll-snap-type: x mandatory;
+        scroll-padding: 0 var(--gutter);
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .tm-grid::-webkit-scrollbar { display: none; }
+    .tm-card { flex: none; width: calc(100vw - 2 * var(--gutter) - 6px); scroll-snap-align: start; will-change: auto; }
+    .tm-card__img { aspect-ratio: 290 / 280; }
+    /* под фото — место для стрелок (50px) */
+    .tm-card__body { padding-top: 94px; }
+    .tm-card__name { font-size: 20px; line-height: 1; letter-spacing: -.04em; }
+    .tm-card__role { margin-top: 8px; font-size: 12px; line-height: 1.3; color: rgba(68, 68, 68, .7); }
+    .tm-card__bio {
+        position: static;
+        display: block;
+        padding-top: 20px;
+        font-size: 14px;
+        line-height: 1.3;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        pointer-events: auto;
+        -webkit-line-clamp: unset;
+        overflow: visible;
+    }
+    .js .tm-card__bio { opacity: 0; transform: translate3d(0, 12px, 0); }
+    .js .tm-card.is-in .tm-card__bio { opacity: 1; transform: none; transition: opacity 1s ease calc(var(--d, 0s) + .7s), transform 1.2s var(--ease-expo) calc(var(--d, 0s) + .7s); }
+    /* текст соседних карточек (выглядывают справа) скрыт, проявляется у текущей */
+    .tm-card__body { transition: opacity .5s ease; }
+    .tm-slider.is-strip .tm-card:not(.is-current) .tm-card__body { opacity: 0; transition-duration: .25s; }
+    .tm-nav {
+        position: absolute;
+        left: 0;
+        top: calc((100vw - 2 * var(--gutter) - 6px) * 280 / 290 + 20px);
+        z-index: 2;
+        display: flex;
+        gap: 16px;
+    }
+    .tm-nav .round-btn { width: 50px; height: 50px; }
+    .tm-nav .round-btn svg { width: 18px; height: 18px; }
+    .tm-nav .round-btn[disabled] { opacity: .45; pointer-events: none; }
+
+    /* горизонтальное фото в вертикальном кадре 9:16 режет людей — кадр 3:4 */
+    .tmwide { aspect-ratio: 3 / 4; }
+
+    .page-team .jobs__title { font-size: 24px; line-height: 1; letter-spacing: -.04em; margin-bottom: 32px; }
+    .page-team .acc__head { font-size: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .js .tm-card__img { clip-path: none !important; }
+    .js .tm-card__pic img, .js .tm-card__role, .js .tm-card__bio { transform: none !important; opacity: 1 !important; }
+    .tmhero__media::after { display: none; }
+    .js .tmhero__pic img { transform: none !important; }
+}

@@ -1,0 +1,229 @@
+/* =========================================================
+   ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ (/privacy-policy/) И СТРАНИЦА 404
+   Размеры из макета Figma: кадр 1920 (1px = .0521vw), 1366 (1px = .0732vw),
+   ≤1024 — px по кадру 768, ≤600 — px по кадру 320.
+   ========================================================= */
+
+/* =========================================================
+   ПОЛИТИКА
+   ========================================================= */
+.lg { padding-top: calc(var(--header-h) + 3.13vw); }
+.lg__title {
+    margin: 0;
+    max-width: 61vw;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--h2);
+    line-height: .9;
+    letter-spacing: -.03em;
+    color: #444;
+}
+.js [data-reveal="lines"].is-in .line:nth-child(4) > span { transition-delay: .24s; }
+
+.lg__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 1.04vw;
+    margin-top: 4.17vw;
+}
+.lg__body,
+.lg__aside { position: relative; padding-top: .83vw; }
+.lg__body { grid-column: 1 / 4; }
+.lg__aside { grid-column: 4; }
+.lg__body > .rule,
+.lg__aside > .rule { position: absolute; left: 0; right: 0; top: 0; }
+
+/* ---------- Разделы ---------- */
+.lg-sec { max-width: 42.45vw; scroll-margin-top: calc(var(--header-h) + 2.08vw); }
+.lg-sec + .lg-sec { margin-top: 3.33vw; }
+.lg-sec__title {
+    margin: 0 0 2.08vw;
+    font-size: 1.67vw;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -.04em;
+    color: #444;
+}
+.lg-sec p,
+.lg-list { color: rgba(68, 68, 68, .88); }
+.lg-sec__body > * + *,
+.lg-sec--intro > * + * { margin-top: .42vw; }
+/* подпункты третьего уровня (1.1.1.) — с отступом */
+.lg-sub { padding-left: 1.67vw; }
+.lg-list { padding-left: 1.67vw; }
+.lg-list li { position: relative; padding-left: 1.04vw; }
+.lg-list li + li { margin-top: .21vw; }
+.lg-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(.65em - var(--marker) / 2);
+}
+.lg-sec a {
+    color: var(--c-green);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .18em;
+    transition: color .3s ease;
+}
+.lg-sec a:hover { color: var(--c-green-dark); }
+
+/* ---------- Оглавление справа (закреплено) ---------- */
+.lg-toc { position: sticky; top: calc(var(--header-h) + 1.04vw); }
+.lg-toc__label {
+    display: flex;
+    align-items: center;
+    gap: .42vw;
+    margin-bottom: 1.04vw;
+    font-size: .83vw;
+    color: rgba(68, 68, 68, .46);
+}
+.lg-toc__label::before { content: ""; }
+.lg-toc__list { display: flex; flex-direction: column; gap: .63vw; }
+.lg-toc__list a {
+    position: relative;
+    display: block;
+    font-size: .83vw;
+    line-height: 1.2;
+    color: rgba(68, 68, 68, .32);
+    transition: color .4s ease, transform .6s var(--ease-expo);
+}
+/* точка у текущего раздела */
+.lg-toc__list a::before {
+    content: "";
+    position: absolute;
+    left: -.94vw;
+    top: calc(.6em - var(--marker) / 2);
+    transform: scale(0);
+}
+.lg-toc__list a.is-active { color: #444; transform: translate3d(.94vw, 0, 0); }
+.lg-toc__list a.is-active::before { transform: scale(1); }
+@media (hover: hover) { .lg-toc__list a:not(.is-active):hover { color: rgba(68, 68, 68, .7); } }
+
+/* ---------- Полоса прогресса чтения (вставляет legal.js) ---------- */
+.rd-progress {
+    position: fixed;
+    z-index: 120;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, #02726e 0%, #003c3a 100%);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    pointer-events: none;
+}
+
+/* =========================================================
+   404
+   ========================================================= */
+.page-404 { padding-bottom: 0; }
+.nf {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: var(--header-h) var(--gutter);
+    perspective: 1400px;
+}
+.nf__panel {
+    position: relative;
+    width: 30.94vw;
+    padding: 4.17vw 2.5vw;
+    background: #fff;
+    text-align: center;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    will-change: transform;
+}
+.nf__title {
+    margin: 0;
+    font-family: var(--font);
+    font-weight: 400;
+    font-size: 6.25vw;
+    line-height: .9;
+    letter-spacing: -.05em;
+    color: #444;
+}
+.nf__num { font-variant-numeric: tabular-nums; }
+/* цифры-барабаны: скрипт кладёт в каждую цифру ленту 0–9 и прокручивает её */
+.nf__d { display: inline-block; vertical-align: top; padding-right: .06em; margin-right: -.06em; } /* запас справа: иначе край цифры срезан */
+.nf__d.is-reel { height: .9em; overflow: hidden; }
+.nf__reel { display: block; will-change: transform; }
+.nf__reel > span { display: block; height: .9em; }
+.nf__text { max-width: 18.54vw; margin: 4.11vw auto 0; color: rgba(68, 68, 68, .88); }
+.nf__btn { display: flex; margin: 1.25vw auto 0; }
+
+/* появление: панель раскрывается от центра, строки заголовка выезжают чуть позже */
+.js .nf__panel { clip-path: inset(50% 0 50% 0); }
+.is-ready .nf__panel { clip-path: inset(0 0 0 0); transition: clip-path 1.2s var(--ease-io) .1s; }
+.js .page-404 [data-reveal="lines"].is-in .line > span { transition-delay: .45s; }
+.js .page-404 [data-reveal="lines"].is-in .line:nth-child(2) > span { transition-delay: .55s; }
+.js .page-404 .nf__text.is-in { transition-delay: .75s; }
+.js .page-404 .nf__btn.is-in { transition-delay: .85s; }
+
+/* =========================================================
+   АДАПТИВ
+   ========================================================= */
+@media (max-width: 1366px) {
+    .lg { padding-top: calc(var(--header-h) + 4.39vw); }
+    .lg__title { max-width: 85.7vw; }
+    .lg__grid { column-gap: 1.46vw; margin-top: 4.69vw; }
+    .lg__body, .lg__aside { padding-top: 1.17vw; }
+    .lg-sec { max-width: 59.66vw; }
+    .lg-sec + .lg-sec { margin-top: 4.39vw; }
+    .lg-sec__title { margin-bottom: 2.93vw; font-size: 2.34vw; }
+    .lg-sec__body > * + *, .lg-sec--intro > * + * { margin-top: .59vw; }
+    .lg-sub, .lg-list { padding-left: 2.34vw; }
+    .lg-list li { padding-left: 1.46vw; }
+    .lg-toc__label { gap: .59vw; margin-bottom: 1.46vw; font-size: 1.17vw; }
+    .lg-toc__list { gap: .88vw; }
+    .lg-toc__list a { font-size: 1.17vw; }
+    .lg-toc__list a::before { left: -1.32vw; }
+    .lg-toc__list a.is-active { transform: translate3d(1.32vw, 0, 0); }
+
+    .nf__panel { width: 43.48vw; padding: 5.86vw 3.51vw; }
+    .nf__title { font-size: 8.78vw; }
+    .nf__text { max-width: 26.06vw; margin-top: 5.78vw; }
+    .nf__btn { margin-top: 1.76vw; }
+}
+
+@media (max-width: 1024px) {
+    .lg { padding-top: calc(var(--header-h) + 52px); }
+    .lg__title { max-width: none; }
+    .lg__grid { display: block; margin-top: 40px; }
+    .lg__aside { display: none; }
+    .lg__body { padding-top: 16px; }
+    .lg-sec { max-width: 720px; }
+    .lg-sec + .lg-sec { margin-top: 40px; }
+    .lg-sec__title { margin-bottom: 24px; font-size: 32px; line-height: .9; letter-spacing: -.05em; }
+    .lg-sec__body > * + *, .lg-sec--intro > * + * { margin-top: 8px; }
+    .lg-sub, .lg-list { padding-left: 20px; }
+    .lg-list li { padding-left: 18px; }
+    .lg-list li + li { margin-top: 4px; }
+
+    .nf__panel { width: 594px; max-width: 100%; padding: 80px 48px; }
+    .nf__title { font-size: 100px; }
+    .nf__text { max-width: 356px; margin-top: 64px; }
+    .nf__btn { margin-top: 24px; }
+}
+
+@media (max-width: 600px) {
+    .lg { padding-top: calc(var(--header-h) + 36px); }
+    .lg__grid { margin-top: 32px; }
+    .lg-sec + .lg-sec { margin-top: 32px; }
+    .lg-sec__title { margin-bottom: 16px; font-size: 20px; line-height: 1; letter-spacing: -.04em; }
+    .lg-sub, .lg-list { padding-left: 12px; }
+
+    /* как в макете 320: белая полоса во всю ширину, заголовок в одну строку */
+    .nf { padding: var(--header-h) 0; }
+    .nf__panel { width: 100%; padding: 72px var(--gutter); }
+    .nf__title { font-size: 40px; }
+    .nf__title .line { display: inline-block; vertical-align: top; }
+    .nf__text { margin-top: 32px; }
+    .nf__btn { margin-top: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .js .nf__panel { clip-path: none !important; transform: none !important; }
+}

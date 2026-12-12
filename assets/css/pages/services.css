@@ -1,0 +1,372 @@
+/* =========================================================
+   УСЛУГИ: «Стратегии», «Mutual Funds», «Private Equity Funds», «Прочие услуги»
+   Размеры из макета Figma: 1920 → vw (1px = .0521vw), ≤1366 → vw по кадру 1366 (1px = .0732vw),
+   ≤1024 → px по кадру 768, ≤600 → px по кадру 320. Префикс классов: sv-
+   ========================================================= */
+
+/* общий градиент для иконок карточек (svg с defs не скрываем display:none — иначе градиент пропадает) */
+.sv-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* зазор между секциями по макету: 216px на 1920 (154px на 1366); 9.38vw даёт общий ритм сайта */
+.sv-sec { padding-top: 1.88vw; }
+
+/* длинные заголовки режутся на строки из JS (data-split): задержки для строк после третьей */
+.js [data-reveal="lines"].is-in .line:nth-child(4) > span { transition-delay: .24s; }
+.js [data-reveal="lines"].is-in .line:nth-child(5) > span { transition-delay: .32s; }
+.js [data-reveal="lines"].is-in .line:nth-child(6) > span { transition-delay: .4s; }
+.js [data-reveal="lines"].is-in .line:nth-child(7) > span { transition-delay: .48s; }
+
+/* серифный заголовок H1 макета: 82px на 1920 */
+.sv-h1 {
+    margin: 0;
+    color: #444;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--h2);
+    line-height: .9;
+    letter-spacing: -.03em;
+}
+
+/* =========================================================
+   ПЕРВЫЙ ЭКРАН: облако точек собирается в логотип QC
+   ========================================================= */
+.sv-hero { position: relative; display: flex; min-height: 100vh; min-height: 100svh; overflow: hidden; }
+/* светлая «студия» под логотипом — на весь первый экран, серый фон начинается сразу под ним */
+.sv-hero__bg {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    background:
+        radial-gradient(60% 75% at 100% 45%, rgba(236, 236, 236, .9) 0%, rgba(236, 236, 236, 0) 100%),
+        radial-gradient(70% 90% at 50% 40%, #fff 55%, #f8f8f8 100%);
+    pointer-events: none;
+}
+.sv-hero__canvas { position: absolute; z-index: 1; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
+.sv-hero__inner {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "crumbs title" ". aside";
+    align-content: end;
+    width: 100%;
+    padding-top: var(--header-h);
+    padding-bottom: 3.33vw;
+}
+.sv-hero__crumbs { grid-area: crumbs; align-self: start; margin: 1.35vw 0 0; }
+.sv-hero__title { grid-area: title; margin: 0 0 3.33vw .57vw; }
+.sv-hero__aside { grid-area: aside; margin-left: .57vw; }
+.sv-hero__text { max-width: 27.86vw; margin-bottom: 1.67vw; color: rgba(68, 68, 68, .8); }
+/* кнопка по макету 253×70: текст и круг-стрелка разведены по краям */
+.sv-hero__btn { min-width: 13.18vw; gap: 1.46vw; }
+
+/* =========================================================
+   СПИСОК: стратегии / фонды / услуги
+   ========================================================= */
+.sv-list__head { display: grid; grid-template-columns: 16.2vw minmax(0, 1fr); align-items: start; margin-bottom: 4.17vw; }
+.sv-list__head > .sv-h1 { grid-column: 2; }
+/* страницы без первого экрана: крошки слева, заголовок в колонке карточек */
+.sv-list--top { padding-top: 7.6vw; }
+.sv-list--top .crumbs { margin: .36vw 0 0; }
+
+.sv-cards { position: relative; }
+.sv-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 16.2vw minmax(0, 1fr) 17.86vw;
+    align-items: start;
+    padding: 2.08vw 7.03vw 2.08vw 0;
+}
+.sv-card > .rule { position: absolute; left: 0; right: 0; top: 0; }
+.sv-card > .rule--bottom { top: auto; bottom: 0; }
+.sv-card__num { color: rgba(68, 68, 68, .46); line-height: 1.3; }
+.sv-card__body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; max-width: 38.49vw; }
+.sv-card__head { display: block; }
+.sv-card__head .sv-card__num { display: none; }
+.sv-card__title {
+    margin: 0 0 2.08vw;
+    font-size: 2.08vw;
+    font-weight: 500;
+    line-height: .9;
+    letter-spacing: -.05em;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-bottom: .08em; /* хвосты букв не обрезаются фоном-маской */
+    margin-bottom: calc(2.08vw - .08em);
+}
+.sv-card__text { max-width: 25.16vw; font-size: .83vw; line-height: 1.2; color: rgba(68, 68, 68, .88); }
+.sv-card__text p + p { margin-top: .83vw; }
+.sv-card__sub { margin: .83vw 0 .83vw; font-size: 1.04vw; line-height: 1.3; font-weight: 500; color: #444; }
+.sv-dots li { position: relative; padding-left: 1.04vw; }
+.sv-dots li::before { content: ""; position: absolute; left: 0; top: calc(.65em - var(--marker) / 2); }
+.sv-dots li + li { margin-top: .42vw; }
+
+/* характеристики: подпись + значение в рамке, между ними тонкие вертикальные линии */
+.sv-points { display: flex; align-items: stretch; margin-top: 1.67vw; font-size: .83vw; line-height: 1.2; color: rgba(68, 68, 68, .88); }
+.sv-points + .sv-points { align-self: stretch; max-width: 35.73vw; margin-top: .83vw; padding-top: .83vw; border-top: 1px solid rgba(68, 68, 68, .2); }
+.sv-point { display: flex; flex-direction: column; align-items: flex-start; gap: .42vw; }
+.sv-point + .sv-point { margin-left: .83vw; padding-left: .83vw; border-left: 1px solid rgba(68, 68, 68, .2); }
+.sv-chip {
+    display: inline-block;
+    padding: .21vw .63vw;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: linear-gradient(var(--c-bg), var(--c-bg)) padding-box, var(--grad) border-box;
+    white-space: nowrap;
+}
+.sv-chip span {
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.sv-card__more { margin-top: 1.67vw; font-size: .83vw; line-height: 1.2; cursor: pointer; }
+button.sv-card__more { padding: 0; font: inherit; font-size: .83vw; }
+
+/* ---------- Рисунок карточки: .fig из style.css ---------- */
+.sv-card__icon { width: 17.86vw; aspect-ratio: 1; }
+
+/* =========================================================
+   ИННОВАЦИИ: машинное обучение + лента фото
+   ========================================================= */
+.sv-ml__head { display: grid; grid-template-columns: 16.2vw minmax(0, 1fr); align-items: start; }
+.sv-ml__head .sec-label { margin: 1.72vw 0 0; }
+.sv-ml__title { max-width: 67.3vw; }
+.sv-ml__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 16.2vw 32.29vw 26.77vw minmax(0, 1fr);
+    align-items: start;
+    margin-top: 4.17vw;
+    padding-top: 1.25vw;
+}
+.sv-ml__row > .rule { position: absolute; left: 0; right: 0; top: 0; background: rgba(68, 68, 68, .2); }
+.sv-ml__label { grid-column: 2; color: rgba(68, 68, 68, .46); }
+.sv-ml__text { grid-column: 3; color: rgba(68, 68, 68, .88); }
+.sv-ml__btn { grid-column: 4; justify-self: end; min-width: 13.18vw; }
+
+.sv-ml__slider { position: relative; margin-top: 6.25vw; overflow: hidden; touch-action: pan-y; outline: none; }
+.sv-ml__slider:focus-visible { outline: 2px solid var(--c-green); outline-offset: -2px; }
+.sv-ml__track { display: flex; gap: 1.04vw; width: max-content; padding: 0 var(--gutter); will-change: transform; user-select: none; -webkit-user-select: none; }
+.sv-ml__slide { position: relative; flex: none; width: 31.25vw; height: 22.55vw; border-radius: 8px; overflow: hidden; background: #e6eceb; }
+.sv-ml__slide--s { width: 23.18vw; }
+.sv-ml__slide--l { width: 32.86vw; }
+.sv-ml__slide img {
+    position: absolute;
+    top: 0; left: -3%;
+    width: 106%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    pointer-events: none;
+    -webkit-user-drag: none;
+    will-change: transform;
+}
+.sv-ml__slider.is-grab, .sv-ml__slider.is-grab * { cursor: grab; }
+.sv-ml__slider.is-dragging, .sv-ml__slider.is-dragging * { cursor: grabbing; }
+.sv-ml__slider.has-cursor, .sv-ml__slider.has-cursor * { cursor: none; }
+
+/* =========================================================
+   FAQ
+   ========================================================= */
+.sv-faq__head { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+.sv-faq__head .sec-label { margin: 1.35vw 0 0; }
+.sv-faq__head .sv-h1 { margin-left: .52vw; }
+.sv-faq__body { position: relative; margin-top: 4.17vw; padding: 1.67vw 0; }
+.sv-faq__body > .rule { position: absolute; left: 0; right: 0; top: 0; }
+.sv-faq__body > .rule--bottom { top: auto; bottom: 0; }
+.sv-faq__list { margin-left: calc(50% + .57vw); }
+.sv-faq__item + .sv-faq__item { margin-top: 1.04vw; padding-top: 1.04vw; border-top: 1px solid rgba(68, 68, 68, .12); }
+/* открыт один вопрос — остальные приглушены, как в макете (у самой строки opacity занята появлением) */
+.sv-faq__q { transition: opacity .6s ease; }
+.sv-faq.has-open .sv-faq__item:not(.is-open) .sv-faq__q { opacity: .2; }
+@media (hover: hover) {
+    .sv-faq.has-open .sv-faq__item:not(.is-open) .sv-faq__q:hover { opacity: .7; }
+}
+.sv-faq__q {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.04vw;
+    width: 100%;
+    font-size: 1.67vw;
+    line-height: 1;
+    letter-spacing: -.04em;
+    color: #444;
+    text-align: left;
+}
+.sv-faq__q > span { max-width: 45.63vw; }
+.sv-faq__chev { flex: none; width: 1.25vw; height: 1.25vw; min-width: 18px; min-height: 18px; margin-top: .2vw; transition: transform .7s var(--ease-expo); }
+.sv-faq__item.is-open .sv-faq__chev { transform: rotate(180deg); }
+@media (hover: hover) {
+    .sv-faq__q:hover .sv-faq__chev { color: var(--c-green); }
+}
+.sv-faq__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .8s var(--ease-expo); }
+.sv-faq__item.is-open .sv-faq__panel { grid-template-rows: 1fr; }
+.sv-faq__inner { min-height: 0; overflow: hidden; }
+.sv-faq__inner > * { opacity: 0; transform: translate3d(0, 1vw, 0); transition: opacity .3s ease, transform .3s ease; }
+.sv-faq__item.is-open .sv-faq__inner > * { opacity: 1; transform: none; transition: opacity .6s ease .15s, transform .9s var(--ease-expo) .15s; }
+.sv-faq__a { max-width: 31.15vw; padding-top: 1.67vw; font-size: .83vw; line-height: 1.2; color: #444; }
+.sv-faq__a p + p { margin-top: .83vw; }
+.sv-faq__cta { margin: 1.67vw 0 .2vw; cursor: pointer; }
+button.sv-faq__cta { padding: 0; font: inherit; }
+
+/* =========================================================
+   ОБРАТНАЯ СВЯЗЬ (разметка и стили — общие, со страницы «О компании»):
+   заголовок в макете этих страниц — H1 82px, две строки
+   ========================================================= */
+
+/* =========================================================
+   АДАПТИВ
+   ========================================================= */
+@media (max-width: 1366px) {
+    .sv-sec { padding-top: 1.9vw; }
+
+    /* первый экран по кадру 1366: заголовок слева, текст и кнопка справа */
+    .sv-hero__inner { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "crumbs crumbs" "title aside"; padding-bottom: 4.69vw; }
+    .sv-hero__crumbs { margin: 0 0 1.76vw; }
+    .sv-hero__title { margin: 0; }
+    .sv-hero__aside { width: 39.17vw; margin: 1.9vw 0 0; }
+    .sv-hero__text { max-width: none; margin-bottom: 2.34vw; }
+    .sv-hero__btn { min-width: 18.52vw; }
+
+    .sv-list__head { display: block; margin-bottom: 4.69vw; }
+    .sv-list--top { padding-top: calc(var(--header-h) + 3.66vw); }
+    .sv-list--top .crumbs { margin: 0 0 1.76vw; }
+    .sv-card { grid-template-columns: 11.93vw minmax(0, 1fr) 17.86vw; padding: 2.93vw 0; }
+    .sv-card__body { max-width: 54.1vw; }
+    .sv-card__title { font-size: 2.93vw; margin-bottom: calc(2.93vw - .08em); }
+    .sv-card__text { max-width: 35.36vw; font-size: 1.17vw; }
+    .sv-card__text p + p { margin-top: 1.17vw; }
+    .sv-card__sub { margin: 1.17vw 0; font-size: 1.46vw; }
+    .sv-dots li { padding-left: 1.46vw; }
+    .sv-dots li + li { margin-top: .59vw; }
+    .sv-points { margin-top: 2.34vw; font-size: 1.17vw; }
+    .sv-points + .sv-points { max-width: 50.22vw; margin-top: 1.17vw; padding-top: 1.17vw; }
+    .sv-point { gap: .59vw; }
+    .sv-point + .sv-point { margin-left: 1.17vw; padding-left: 1.17vw; }
+    .sv-chip { padding: .29vw .88vw; }
+    .sv-card__more, button.sv-card__more { margin-top: 2.34vw; font-size: 1.17vw; }
+
+    .sv-ml__head { display: block; }
+    .sv-ml__head .sec-label { margin: 0 0 1.76vw; }
+    .sv-ml__title { max-width: 91.8vw; }
+    .sv-ml__row { grid-template-columns: 57.32vw 37.63vw; margin-top: 4.69vw; padding-top: 1.76vw; }
+    .sv-ml__label { grid-column: 1; grid-row: 1 / span 2; }
+    .sv-ml__text { grid-column: 2; }
+    .sv-ml__btn { grid-column: 2; justify-self: start; margin-top: 1.76vw; min-width: 18.52vw; }
+    .sv-ml__slider { margin-top: 2.93vw; }
+    .sv-ml__track { gap: 1.46vw; }
+    .sv-ml__slide { width: 43.92vw; height: 31.7vw; }
+    .sv-ml__slide--s { width: 32.58vw; }
+    .sv-ml__slide--l { width: 46.2vw; }
+
+    .sv-faq__head { display: block; }
+    .sv-faq__head .sec-label { margin: 0 0 1.76vw; }
+    .sv-faq__head .sv-h1 { margin-left: 0; }
+    .sv-faq__body { margin-top: 4.69vw; padding: 2.34vw 0; }
+    .sv-faq__list { margin-left: calc(50% + .59vw); }
+    .sv-faq__item + .sv-faq__item { margin-top: 1.46vw; padding-top: 1.46vw; }
+    .sv-faq__q { font-size: 2.34vw; gap: 1.46vw; }
+    .sv-faq__q > span { max-width: none; }
+    .sv-faq__chev { width: 1.76vw; height: 1.76vw; }
+    .sv-faq__a { max-width: 43.78vw; padding-top: 2.34vw; font-size: 1.17vw; }
+    .sv-faq__cta { margin-top: 2.34vw; }
+}
+
+@media (max-width: 1024px) {
+    .sv-sec { padding-top: 0; }
+
+    .sv-hero__inner { grid-template-columns: 1fr; grid-template-areas: "crumbs" "title" "aside"; padding-bottom: 32px; }
+    .sv-hero__crumbs { margin-bottom: 24px; }
+    .sv-hero__aside { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; width: auto; margin-top: 40px; }
+    .sv-hero__text { max-width: 340px; margin: 0; }
+    .sv-hero__btn { flex: none; min-width: 253px; gap: 24px; }
+
+    .sv-list__head { margin-bottom: 40px; }
+    .sv-list--top { padding-top: calc(var(--header-h) + 52px); }
+    .sv-list--top .crumbs { margin-bottom: 24px; }
+    .sv-card { display: block; padding: 24px 0 40px; }
+    .sv-card:last-child { padding-bottom: 24px; }
+    .sv-card > .sv-card__num, .sv-card__icon { display: none; }
+    .sv-card__body { max-width: 690px; }
+    .sv-card__head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 24px; }
+    .sv-card__head .sv-card__num { display: block; flex: none; font-size: 16px; }
+    .sv-card__title { margin: 0; font-size: 32px; }
+    .sv-card__text { max-width: 560px; font-size: 14px; }
+    .sv-card__text p + p { margin-top: 12px; }
+    .sv-card__sub { margin: 16px 0 12px; font-size: 16px; }
+    .sv-dots li { padding-left: 18px; }
+    .sv-dots li + li { margin-top: 6px; }
+    .sv-points { margin-top: 24px; font-size: 14px; }
+    .sv-points + .sv-points { max-width: 686px; margin-top: 16px; padding-top: 16px; }
+    .sv-point { gap: 8px; }
+    .sv-point + .sv-point { margin-left: 16px; padding-left: 16px; }
+    .sv-chip { padding: 3px 11px; }
+    .sv-card__more, button.sv-card__more { margin-top: 32px; font-size: 16px; }
+
+    .sv-ml__head .sec-label { margin-bottom: 24px; }
+    .sv-ml__title { max-width: none; }
+    .sv-ml__row { grid-template-columns: 28.5vw minmax(0, 1fr); margin-top: 40px; padding-top: 16px; }
+    .sv-ml__label { font-size: 14px; }
+    .sv-ml__text { max-width: 514px; }
+    .sv-ml__btn { margin-top: 24px; min-width: 253px; }
+    .sv-ml__slider { margin-top: 40px; }
+    .sv-ml__track { gap: 20px; }
+    .sv-ml__slide { width: 78.13vw; height: 56.38vw; }
+    .sv-ml__slide--s { width: 57.94vw; }
+    .sv-ml__slide--l { width: 82.16vw; }
+
+    .sv-faq__head .sec-label { margin-bottom: 24px; }
+    .sv-faq__body { margin-top: 40px; padding: 32px 0; }
+    .sv-faq__list { margin-left: 0; }
+    .sv-faq__item + .sv-faq__item { margin-top: 20px; padding-top: 20px; }
+    .sv-faq__q { font-size: 28px; line-height: .95; letter-spacing: -.05em; gap: 20px; }
+    .sv-faq__chev { width: 24px; height: 24px; margin-top: 0; }
+    .sv-faq__a { max-width: 600px; padding-top: 24px; font-size: 15px; }
+    .sv-faq__a p + p { margin-top: 12px; }
+    .sv-faq__cta { margin-top: 24px; }
+    .sv-faq__inner > * { transform: translate3d(0, 12px, 0); }
+}
+
+@media (max-width: 600px) {
+
+    .sv-hero__crumbs { margin-bottom: 16px; }
+    .sv-hero__aside { flex-direction: column; align-items: stretch; margin-top: 32px; }
+    .sv-hero__text { max-width: 300px; }
+    .sv-hero__btn { width: 100%; height: 53px; }
+
+    .sv-list__head { margin-bottom: 40px; }
+    .sv-list--top { padding-top: calc(var(--header-h) + 36px); }
+    .sv-list--top .crumbs { margin-bottom: 16px; }
+    .sv-card { padding: 24px 0; }
+    .sv-card__head { gap: 16px; margin-bottom: 24px; }
+    .sv-card__head .sv-card__num { font-size: 14px; }
+    .sv-card__title { font-size: 20px; line-height: 1; letter-spacing: -.04em; }
+    .sv-card__text { font-size: 13px; line-height: 1.3; }
+    .sv-card__sub { font-size: 15px; }
+    /* характеристики переносятся по строкам: вертикальные линии убираем */
+    .sv-points { flex-wrap: wrap; gap: 12px 16px; margin-top: 16px; font-size: 13px; line-height: 1.3; }
+    .sv-points + .sv-points { margin-top: 12px; padding-top: 12px; }
+    .sv-point + .sv-point { margin-left: 0; padding-left: 0; border-left: 0; }
+    .sv-card__more, button.sv-card__more { margin-top: 24px; font-size: 15px; }
+
+    .sv-ml__head .sec-label { margin-bottom: 24px; }
+    .sv-ml__title { font-size: 8.2vw; } /* длинный заголовок: 32px на 390, как размер H1 телефона в макете */
+    .sv-ml__row { display: block; padding-top: 24px; }
+    .sv-ml__label { display: block; margin-bottom: 16px; font-size: 13px; }
+    .sv-ml__btn { display: flex; width: 100%; height: 53px; margin-top: 16px; }
+    .sv-ml__slider { margin-top: 24px; }
+    .sv-ml__track { gap: 8px; }
+    .sv-ml__slide { width: 83.75vw; height: 60.31vw; }
+    .sv-ml__slide--s { width: 62.19vw; }
+    .sv-ml__slide--l { width: 87.81vw; }
+
+    .sv-faq__body { padding: 16px 0; }
+    .sv-faq__item + .sv-faq__item { margin-top: 16px; padding-top: 16px; }
+    .sv-faq__q { font-size: 18px; line-height: 1; letter-spacing: -.04em; gap: 16px; }
+    .sv-faq__chev { width: 20px; height: 20px; }
+    .sv-faq__a { padding-top: 16px; font-size: 13px; line-height: 1.3; }
+}
