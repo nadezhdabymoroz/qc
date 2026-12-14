@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Блок «Команда» — тестовая страница</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/qc/assets/css/style.css?v=1797251196">
+    <style>
+        /* Стенд: блок «Команда» с главной в четырёх раскладках. Вид элементов — из style.css сайта,
+           здесь только их расположение. Раскладки работают на экране шире 1024 px; на планшете
+           и телефоне все варианты выглядят как сейчас на сайте.
+           Утверждённый вариант переносим на сайт отдельно: его блок «ВАРИАНТ N» и функцию slider(). */
+
+        /* ---------- ОБЩЕЕ ДЛЯ ВАРИАНТОВ ---------- */
+        .tv { --B: 30.73vw; --G: 1.04vw; }
+        /* кнопка поднимается к тексту: место под самый длинный текст занято всегда, поэтому фото не прыгают */
+        .tv .team__btn { translate: 0 calc(-1 * var(--lift, 0px)); transition: translate .9s var(--ease-expo); }
+
+        @media (min-width: 1025px) {
+            /* малые фото делят ширину поровну: на экране только целые карточки */
+            .tv .team__track { --big: var(--B); --gap: var(--G); --small: calc((100% - var(--B) - 4 * var(--G)) / 4); }
+            .tv .team__probe { height: auto; aspect-ratio: 1510 / 1458; }
+            .tv .team__texts { flex: none; }
+
+            /* ---------- ВАРИАНТ 1: как на оригинале, высота блока — по тексту ---------- */
+            .tv--1, .tv--2, .tv--3 { display: block; }
+            .tv--1 .team__info, .tv--2 .team__texts {
+                position: absolute;
+                z-index: 2;
+                left: 0; top: 0;
+                width: calc((100% - var(--B) - 2 * var(--G)) / 2 - 2.08vw); /* два малых фото без отступа до большого */
+            }
+            .tv--1 .team__info { display: block; }
+
+            /* ---------- ВАРИАНТ 2: текст слева, стрелки и кнопка справа ---------- */
+            .tv--2 .team__info { position: static; display: block; }
+            .tv--2 .team__nav, .tv--2 .team__btn { position: absolute; z-index: 2; top: 0; margin: 0; }
+            .tv--2 .team__nav { left: calc(50% + var(--B) / 2 + var(--G)); top: .52vw; } /* сразу за большим фото */
+            .tv--2 .team__btn { right: 0; }
+
+            /* ---------- ВАРИАНТ 3: большое фото слева, текст в две колонки над малыми ---------- */
+            .tv--3 { --c1: 25.26vw; --nav-h: max(2.6vw, 36px); }
+            .tv--3 .team__info {
+                position: absolute;
+                z-index: 2;
+                left: calc(var(--B) + var(--G)); right: 0; top: 0;
+                display: grid;
+                grid-template-columns: var(--c1) minmax(0, 1fr);
+                column-gap: 2.08vw;
+                align-items: start;
+            }
+            .tv--3 .team__nav { position: relative; z-index: 1; grid-column: 1; grid-row: 1; margin: 0; }
+            .tv--3 .team__texts { grid-column: 1 / -1; grid-row: 1 / span 2; }
+            .tv--3 .team__text { display: grid; grid-template-columns: var(--c1) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 2.08vw; }
+            .tv--3 .team__name { grid-column: 1; margin-top: calc(var(--nav-h) + 2.08vw); }
+            .tv--3 .team__role { grid-column: 1; }
+            .tv--3 .team__bio { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; max-width: 34vw; }
+            .tv--3 .team__btn { grid-column: 2; grid-row: 3; }
+
+            /* ---------- ВАРИАНТ 4: колонка текста, как сейчас, но карточки целые ---------- */
+            .tv--4 .team__track { --small: calc((100% - var(--B) - 3 * var(--G)) / 3); }
+            .tv--4 .team__texts { flex: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) { .tv .team__btn { transition: none; } }
+
+        /* ---------- ПРОБНАЯ ЗАЛИВКА КНОПОК (адрес с ?fill=2) ----------
+           На сайте круг заливки раскрывает переход clip-path, который main.js на входе курсора обнуляет и запускает заново.
+           Здесь радиус круга — отдельное число --fill-r: меняется оно, а не clip-path, и ничего не перезапускается.
+           Центр и конечный радиус (--fx, --fy, --fr) по-прежнему ставит main.js, класс is-on — скрипт внизу страницы. */
+        @property --fill-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+        html[data-fill="2"] .btn-fill {
+            --fill-r: 0px;
+            clip-path: circle(var(--fill-r) at var(--fx, 50%) var(--fy, 50%)) !important;
+            transition: --fill-r var(--fill-out) !important;
+        }
+        html[data-fill="2"] .is-on > .btn-fill { --fill-r: var(--fr, 400px); transition: --fill-r var(--fill-in) !important; }
+
+        /* ---------- СТЕНД ---------- */
+        .lab-fill { display: inline-flex; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 999px; background: #fff; font-size: 15px; }
+        .lab-fill a { padding: 8px 16px; border-radius: 999px; color: #444; }
+        .lab-fill a[aria-current="true"] { background: var(--grad); color: #fff; }
+        .lab-top { padding-top: 48px; padding-bottom: 8px; }
+        .lab-top h1 { margin: 0 0 12px; font-size: clamp(22px, 1.67vw, 32px); font-weight: 500; line-height: 1.1; letter-spacing: -.04em; color: #444; }
+        .lab-top p { max-width: 46em; font-size: clamp(14px, .94vw, 18px); color: rgba(68, 68, 68, .8); }
+        .lab-top p + p { margin-top: 8px; }
+        .lab-v { margin-top: 0 !important; padding: 40px 0 clamp(72px, 7.3vw, 140px); } /* отступ между секциями сайта стенду не нужен */
+        .lab-v + .lab-v { border-top: 1px solid rgba(68, 68, 68, .14); }
+        .lab-cap { display: flex; gap: 20px; align-items: flex-start; margin-bottom: clamp(40px, 4.17vw, 80px); padding: 18px 20px; border-radius: 8px; background: #fff; font-size: clamp(14px, .94vw, 18px); }
+        .lab-cap b { flex: none; display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: 50%; background: var(--grad); color: #fff; font-weight: 500; }
+        .lab-cap h2 { margin: 0 0 6px; font-size: 1.2em; font-weight: 500; line-height: 1.15; letter-spacing: -.04em; color: #444; }
+        .lab-cap p { max-width: 62em; color: rgba(68, 68, 68, .8); }
+        .lab-bar { position: fixed; z-index: 120; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: #fff; box-shadow: 0 10px 40px rgba(0, 0, 0, .18); color: #444; font-size: 15px; white-space: nowrap; }
+        .lab-bar a { padding: 10px 18px; border-radius: 999px; transition: background-color .3s ease, color .3s ease; }
+        .lab-bar a[aria-current="true"] { background: var(--grad); color: #fff; }
+        .lab-note { display: none; }
+        @media (max-width: 1024px) {
+            .lab-note { display: block; margin-top: 8px; color: #02726e; }
+            .lab-bar a { padding: 10px 14px; }
+        }
+    </style>
+    <script src="/qc/assets/js/main.js?v=1797246481" defer></script>
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-chevron" viewBox="0 0 20 20"><path d="M7.5 15L12.5 10L7.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-chevron-left" viewBox="0 0 20 20"><path d="M12.5 15L7.5 10L12.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </svg>
+
+    <main>
+        <div class="container lab-top">
+            <h1>Блок «Команда»: четыре раскладки</h1>
+            <p>Вид элементов и поведение ленты одни и те же: фото идут по кругу, активное крупное, текст сменяется. Меняется только то, где стоят текст, стрелки, кнопка и фото. Самый длинный текст у Саяна Биримжана: на нём видно запас по высоте.</p>
+            <p>Заливка кнопок при наведении, для сравнения:</p>
+            <div class="lab-fill"><a href="./" data-fill="1">Как на сайте</a><a href="./?fill=2" data-fill="2">Пробная</a></div>
+            <p class="lab-note">Раскладки отличаются на экране шире 1024 px. На планшете и телефоне все варианты выглядят как сейчас на сайте.</p>
+        </div>
+
+        <!-- Блок с главной страницы; скрипт ниже делает из него четыре копии с классами tv--1 … tv--4 -->
+        <section class="team lab-v" id="v1">
+            <div class="container">
+                <div class="lab-cap"><b></b><div><h2></h2><p></p></div></div>
+                <div class="sec-top sec-top--split">
+                    <p class="sec-label"><i></i>Команда</p>
+                    <h2 class="sec-title">
+                        <span class="line"><span>Команда QC –</span></span>
+                        <span class="line"><span>надежный партнер</span></span>
+                    </h2>
+                </div>
+                <div class="team__body tv">
+                    <div class="team__info">
+                        <div class="team__nav">
+                            <button class="round-btn" type="button" data-dir="-1" aria-label="Предыдущий"><svg aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+                            <button class="round-btn" type="button" data-dir="1" aria-label="Следующий"><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                        </div>
+                        <div class="team__texts" aria-live="polite">
+                            <article class="team__text">
+                                <h3 class="team__name">Эльмира Дуйсенбаева</h3>
+                                <p class="team__role">Head of Back Office</p>
+                                <p class="team__bio">Ответственна за эффективное управление внутренними операциями, обеспечение точности и своевременности финансовой отчетности.</p>
+                            </article>
+                            <article class="team__text">
+                                <h3 class="team__name">Алмаз Досербеков</h3>
+                                <p class="team__role">Главный юрист</p>
+                                <p class="team__bio">Главный юрист с более чем 20-летним опытом работы в международных юридических фирмах и крупных компаниях, включая AIX Биржа МФЦА, Dentons и Tethys Petroleum Plc.</p>
+                            </article>
+                            <article class="team__text">
+                                <h3 class="team__name">Ахмет Бяшимов</h3>
+                                <p class="team__role">СЕО &amp; Founder</p>
+                                <p class="team__bio">Международный гроссмейстер и 9-кратный чемпион Азии по шашкам, в прошлом капитан сборной Казахстана по интеллектуальным играм.</p>
+                            </article>
+                            <article class="team__text">
+                                <h3 class="team__name">Саян Биримжан</h3>
+                                <p class="team__role">Финансовый директор</p>
+                                <p class="team__bio">Финансовый специалист с более чем 14-летним опытом в сфере управления инвестициями, структурирования фондов и стратегического консультирования в Казахстане и Юго-Восточной Азии. Руководил разработкой и управлением рисками инвестиционных продуктов, включая облигационные и венчурные фонды в США и Сингапуре. Ранее работал в Ernst &amp; Young и PwC. Магистр финансов, Университет Warwick.</p>
+                            </article>
+                            <article class="team__text">
+                                <h3 class="team__name">Мейiржан Аблаев</h3>
+                                <p class="team__role">Инвестиционный директор</p>
+                                <p class="team__bio">Окончил бакалавриат Nazarbayev University и магистратуру KBTU. Отвечает за формирование портфелей, управление рисками, аллокацию активов и реализацию инвестиционных стратегий, основанных на фундаментальном анализе с учётом макроэкономических факторов.</p>
+                            </article>
+                        </div>
+                        <a class="btn-pill team__btn" href="/qc/team/">
+                            <span class="btn-pill__txt">Подробнее о команде</span>
+                            <span class="btn-pill__icon"><svg aria-hidden="true"><use href="#i-chevron"/></svg></span>
+                        </a>
+                    </div>
+                    <div class="team__viewport">
+                        <ul class="team__track">
+                            <li class="team__photo"><button type="button" aria-label="Эльмира Дуйсенбаева"><img src="/qc/assets/img/team/team-1.webp" alt="" style="object-position:center 30%" decoding="async"></button></li>
+                            <li class="team__photo"><button type="button" aria-label="Алмаз Досербеков"><img src="/qc/assets/img/team/team-2.webp" alt="" style="object-position:center 20%" decoding="async"></button></li>
+                            <li class="team__photo"><button type="button" aria-label="Ахмет Бяшимов"><img src="/qc/assets/img/team/team-3.webp" alt="" decoding="async"></button></li>
+                            <li class="team__photo"><button type="button" aria-label="Саян Биримжан"><img src="/qc/assets/img/team/team-4.webp" alt="" decoding="async"></button></li>
+                            <li class="team__photo"><button type="button" aria-label="Мейiржан Аблаев"><img src="/qc/assets/img/team/team-5.webp" alt="" style="object-position:center 10%" decoding="async"></button></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <nav class="lab-bar" aria-label="Варианты">
+        <a href="#v1">Вариант 1</a><a href="#v2">Вариант 2</a><a href="#v3">Вариант 3</a><a href="#v4">Вариант 4</a>
+    </nav>
+
+    <script>
+    /* Копии блока делаем сразу, до main.js: типографика и заливка кнопок сайта применятся ко всем четырём */
+    (function () {
+        var CAPS = [
+            ['Как на оригинале, высота блока по тексту',
+             'Раскладка оригинала: пять фото во всю ширину, текст и кнопка слева над малыми фото. Кнопка стоит сразу под текстом и поднимается вместе с ним. Высота блока считается по самому длинному тексту, поэтому текст и кнопка не заходят на фото ни на каком экране. Цена: крупное фото становится выше, чем на оригинале.'],
+            ['Текст слева, стрелки и кнопка справа',
+             'Та же лента из пяти фото. Стрелки и кнопка стоят на пустом месте справа, над малыми фото, стрелки сразу за активным фото. Слева остаётся только текст, ему нужно меньше высоты, и блок почти не растёт.'],
+            ['Крупное фото слева, текст над лентой',
+             'Активное фото стоит первым, справа от него четыре малых: видно всех пятерых. Текст в две колонки над малыми фото: слева стрелки, имя и должность, справа описание и кнопка под ним. У текста самый большой запас по ширине, поэтому высота блока не меняется.'],
+            ['Колонка текста, целые карточки',
+             'Раскладка, как сейчас на сайте: у текста своя колонка, фото он не перекрывает, кнопка стоит по нижнему краю фото. Ширина малых фото считается от ширины экрана, поэтому карточки всегда целые, обрезанной нет. Видно четверых из пяти, малые фото мельче, чем в остальных вариантах.']
+        ];
+        var first = document.getElementById('v1'), main = first.parentNode;
+        CAPS.forEach(function (c, i) {
+            var s = i ? main.appendChild(first.cloneNode(true)) : first;
+            s.id = 'v' + (i + 1);
+            s.querySelector('.tv').className = 'team__body tv tv--' + (i + 1); // копия снята с первого блока: класс ставим заново
+            s.querySelector('.lab-cap b').textContent = i + 1;
+            s.querySelector('.lab-cap h2').textContent = c[0];
+            s.querySelector('.lab-cap p').textContent = c[1];
+        });
+    })();
+
+    /* Лента команды: движок с сайта (sections.js, функция team) с тремя добавками:
+       lead — сколько малых фото стоит слева от активного; фото дублируются, чтобы круг был длиннее экрана;
+       высота ленты считается по самому длинному тексту, а кнопка поднимается к текущему. */
+    document.addEventListener('DOMContentLoaded', function () {
+        var d = document, w = window;
+        var reduce = w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var desktop = w.matchMedia('(min-width: 1025px)');
+        function $(s, c) { return (c || d).querySelector(s); }
+        function $$(s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); }
+        function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+        function px(el, prop) { return parseFloat(getComputedStyle(el)[prop]) || 0; }
+
+        // lead — малых фото слева от активного; text — где стоит текст: над малыми фото или в своей колонке
+        var VARIANTS = { 1: { lead: 2, text: 'over' }, 2: { lead: 2, text: 'over' }, 3: { lead: 0, text: 'over' }, 4: { lead: 1, text: 'side' } };
+
+        function slider(root, kind) {
+            var conf = VARIANTS[kind];
+            var track = $('.team__track', root), texts = $$('.team__text', root);
+            var box = $('.team__texts', root), view = $('.team__viewport', root);
+            var nav = $('.team__nav', root), btn = $('.team__btn', root);
+            var m = texts.length; // сотрудников
+            $$('.team__photo', root).forEach(function (p) { track.appendChild(p.cloneNode(true)); });
+            var photos = $$('.team__photo', root), n = photos.length;
+            var L = 1, pos = Math.min(1, m - 1), target = pos, aim = pos, vel = 0, raf = 0, last = 0;
+            function wrap(v, from, size) { size = size || n; return ((v - from) % size + size) % size + from; }
+
+            /* ---------- размеры ---------- */
+            var S = 0, Sh = 0, B = 0, H = 0, E = 0, G = 0, R = 0, one = false, maxH = 0;
+            var probe = d.createElement('li');
+            probe.className = 'team__probe'; probe.setAttribute('aria-hidden', 'true');
+            track.appendChild(probe);
+            var imgs = photos.map(function (p) { var im = $('img', p); im.loading = 'eager'; return im; }), py = [];
+            function measure() {
+                var r = probe.getBoundingClientRect();
+                S = r.width; Sh = r.height; G = px(probe, 'marginRight');
+                B = photos[0].offsetWidth; H = track.clientHeight; R = px(photos[0], 'borderTopLeftRadius');
+                if (!B || !H) return;
+                one = S < 1;
+                L = desktop.matches ? conf.lead : 1;
+                E = one ? H : Math.max(H, Sh * B / S);
+                photos.forEach(function (p, k) {
+                    p.style.height = E + 'px';
+                    py[k] = (parseFloat(getComputedStyle(imgs[k]).objectPosition.split(' ')[1]) || 0) / 100;
+                });
+                draw();
+            }
+            // левый край места с номером v: слева L малых фото, затем активное, дальше малые
+            function slot(v) {
+                if (one) return v * (B + G);
+                if (v <= 0) return (v + L) * (S + G);
+                if (v <= 1) return L * (S + G) + v * (B + G);
+                return L * (S + G) + B + G + (v - 1) * (S + G);
+            }
+            function draw() {
+                if (!B) return;
+                for (var k = 0; k < n; k++) {
+                    var v = wrap(k - pos, -(L + 2)), a = one ? 1 : Math.max(0, 1 - Math.abs(v));
+                    var sc = one ? 1 : (S + (B - S) * a) / B, vis = one ? H : (Sh + (H - Sh) * a) / sc, cut = E - vis;
+                    var st = photos[k].style;
+                    st.transform = 'translate3d(' + slot(v).toFixed(2) + 'px,0,0) scale(' + sc.toFixed(5) + ')';
+                    st.clipPath = 'inset(' + cut.toFixed(2) + 'px 0 0 0 round ' + (R / sc).toFixed(2) + 'px)';
+                    imgs[k].style.transform = 'translate3d(0,' + (cut * (1 - py[k])).toFixed(2) + 'px,0) scale(' + (1.1 - .1 * a).toFixed(4) + ')';
+                }
+            }
+
+            /* ---------- движение: как на сайте ---------- */
+            function tick(t) {
+                var dt = clamp((t - last) / 1000, .001, .1), steps = Math.ceil(dt / .005); last = t;
+                for (var i = 0, h = dt / steps; i < steps; i++) {
+                    if (!drag) aim += (target - aim) * (1 - Math.exp(-9 * h));
+                    var w0 = drag ? 26 : 8.5;
+                    vel += (w0 * w0 * (aim - pos) - 2 * w0 * vel) * h;
+                    pos += vel * h;
+                }
+                if (!drag && Math.abs(target - pos) < .0004 && Math.abs(vel) < .002) {
+                    pos = target = aim = wrap(target, 0); vel = 0; raf = 0; draw(); return;
+                }
+                draw();
+                raf = requestAnimationFrame(tick);
+            }
+            function run() {
+                if (reduce && !drag) { pos = aim = target; vel = 0; draw(); return; }
+                if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+            }
+            var idx = 0;
+            function go(t) {
+                target = t;
+                var at = wrap(Math.round(t), 0);
+                idx = at % m;
+                photos.forEach(function (p, k) { p.classList.toggle('is-active', k === at); });
+                texts.forEach(function (x, k) { x.classList.toggle('is-active', k === idx); });
+                lift();
+                run();
+            }
+
+            /* ---------- высота по тексту ----------
+               Место под текст — по самому длинному, чтобы фото не меняли размер при листании.
+               Если текст с кнопкой не помещаются над малыми фото (или колонка выше ленты), лента становится выше. */
+            function fit() {
+                maxH = 0;
+                texts.forEach(function (t) {
+                    t.style.position = 'relative';
+                    maxH = Math.max(maxH, t.offsetHeight);
+                    t.style.position = '';
+                });
+                box.style.minHeight = maxH + 'px';
+                track.style.height = '';
+                if (desktop.matches) {
+                    var base = track.clientHeight, gapY = px(root, 'columnGap'); // отступ между текстом и малыми фото — как между колонками блока
+                    var small = probe.getBoundingClientRect().height;
+                    var navH = nav.offsetHeight + px(nav, 'marginBottom'), btnH = btn.offsetHeight + px(btn, 'marginTop');
+                    var need = kind === 1 ? navH + maxH + btnH + gapY + small     // стрелки, текст и кнопка над малыми фото
+                        : kind === 2 ? Math.max(maxH, btn.offsetHeight) + gapY + small // над малыми фото только текст
+                        : kind === 3 ? maxH + btnH + gapY + small                 // текст в две колонки, кнопка под описанием
+                        : navH + maxH + btnH;                                     // колонка рядом с лентой
+                    if (need > base) track.style.height = Math.ceil(need) + 'px';
+                }
+                lift();
+                measure();
+            }
+            // кнопка стоит под текущим текстом (вариант 1) или под его описанием (вариант 3)
+            function lift() {
+                var up = 0;
+                if (desktop.matches && maxH) {
+                    if (kind === 1) up = maxH - texts[idx].offsetHeight;
+                    if (kind === 3) up = maxH - $('.team__bio', texts[idx]).offsetHeight;
+                }
+                btn.style.setProperty('--lift', Math.max(0, up) + 'px');
+            }
+            $$('[data-dir]', root).forEach(function (b) {
+                b.addEventListener('click', function () { go(target + (+b.getAttribute('data-dir'))); });
+            });
+
+            /* ---------- перетаскивание и свайп: как на сайте ---------- */
+            var drag = null, moved = false;
+            view.addEventListener('pointerdown', function (e) {
+                if (e.button !== 0) return;
+                moved = false;
+                drag = { id: e.pointerId, x: e.clientX, from: pos, step: one ? B + G : (S + B) / 2 + G, lx: e.clientX, lt: e.timeStamp, v: 0 };
+                aim = pos;
+            });
+            w.addEventListener('pointermove', function (e) {
+                if (!drag || e.pointerId !== drag.id) return;
+                var dx = e.clientX - drag.x;
+                if (!moved) {
+                    if (Math.abs(dx) < 6) return;
+                    moved = true; drag.x = e.clientX; dx = 0; view.classList.add('is-dragging');
+                }
+                var dt = e.timeStamp - drag.lt;
+                if (dt > 0) { drag.v += ((drag.lx - e.clientX) / dt - drag.v) * .4; drag.lx = e.clientX; drag.lt = e.timeStamp; }
+                aim = drag.from - dx / drag.step;
+                run();
+            }, { passive: true });
+            function drop(e) {
+                if (!drag || e.pointerId !== drag.id) return;
+                var g = drag, v = e.timeStamp - g.lt > 80 ? 0 : g.v;
+                drag = null; view.classList.remove('is-dragging');
+                if (!moved) { go(target); return; }
+                var base = Math.round(g.from), to = Math.round(aim + clamp(v * 260 / g.step, -1, 1));
+                var by = Math.abs(v) > .35 ? v : Math.abs(aim - base) > .14 ? aim - base : 0;
+                if (to === base && by) to += by > 0 ? 1 : -1;
+                go(clamp(to, base - 2, base + 2));
+            }
+            w.addEventListener('pointerup', drop);
+            w.addEventListener('pointercancel', drop);
+            photos.forEach(function (p, k) {
+                $('button', p).addEventListener('click', function (e) {
+                    if (moved && e.detail) { e.preventDefault(); return; }
+                    go(target + wrap(k - target, -n / 2)); // к нажатому фото — кратчайшим путём
+                });
+            });
+            root.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowRight') go(target + 1);
+                if (e.key === 'ArrowLeft') go(target - 1);
+            });
+
+            go(target); fit();
+            if ('ResizeObserver' in w) new ResizeObserver(measure).observe(view);
+            var rt = 0;
+            w.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(fit, 120); });
+            if (d.fonts && d.fonts.ready) d.fonts.ready.then(fit);
+            w.addEventListener('load', fit);
+        }
+        $$('.tv').forEach(function (root, i) { slider(root, i + 1); });
+
+        /* ---------- курсор «листать»: как на сайте, один на все ленты ---------- */
+        (function () {
+            if (!w.matchMedia('(hover: hover) and (pointer: fine)').matches || reduce) return;
+            var c = d.createElement('div');
+            c.className = 'drag-cursor'; c.setAttribute('aria-hidden', 'true');
+            c.innerHTML = '<span>листать</span>';
+            d.body.appendChild(c);
+            var x = -200, y = -200, tx = -200, ty = -200, s = 0, ts = 0, raf = 0;
+            function loop() {
+                raf = 0;
+                x += (tx - x) * .2; y += (ty - y) * .2; s += (ts - s) * .16;
+                c.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + s.toFixed(3) + ')';
+                if (Math.abs(tx - x) > .1 || Math.abs(ty - y) > .1 || Math.abs(ts - s) > .001) raf = requestAnimationFrame(loop);
+            }
+            function kick() { if (!raf) raf = requestAnimationFrame(loop); }
+            $$('.team__viewport').forEach(function (view) {
+                view.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'mouse') return; x = tx = e.clientX; y = ty = e.clientY; ts = 1; view.classList.add('has-cursor'); kick(); });
+                view.addEventListener('pointermove', function (e) { tx = e.clientX; ty = e.clientY; kick(); });
+                view.addEventListener('pointerdown', function () { ts = .8; kick(); });
+                view.addEventListener('pointerup', function () { ts = 1; kick(); });
+                view.addEventListener('pointerleave', function () { ts = 0; view.classList.remove('has-cursor'); kick(); });
+            });
+        })();
+
+        /* ---------- стенд: в панели подсвечен вариант, который сейчас на экране ---------- */
+        /* ---------- стенд: пробная заливка кнопок (?fill=2), стили — блок «ПРОБНАЯ ЗАЛИВКА» ---------- */
+        var fillMode = /[?&]fill=2/.test(location.search) ? '2' : '1';
+        d.documentElement.setAttribute('data-fill', fillMode);
+        $$('.lab-fill a').forEach(function (a) { a.setAttribute('aria-current', String(a.getAttribute('data-fill') === fillMode)); });
+        if (fillMode === '2') {
+            // main.js уже поставил свои обработчики: к этому моменту центр и радиус круга заданы
+            $$('.btn-pill, .round-btn').forEach(function (b) {
+                b.addEventListener('pointerenter', function () { b.classList.add('is-on'); });
+                b.addEventListener('pointerleave', function () { b.classList.remove('is-on'); });
+            });
+        }
+
+        var links = $$('.lab-bar a');
+        if ('IntersectionObserver' in w) {
+            var io = new IntersectionObserver(function (es) {
+                es.forEach(function (e) {
+                    if (!e.isIntersecting) return;
+                    links.forEach(function (a) { a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + e.target.id)); });
+                });
+            }, { rootMargin: '-45% 0px -45% 0px' });
+            $$('.lab-v').forEach(function (s) { io.observe(s); });
+        }
+    });
+    </script>
+</body>
+</html>

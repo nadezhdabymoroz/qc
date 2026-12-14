@@ -30,7 +30,7 @@
         if (reduce) return;
         el.textContent = fmt(0);
         onceIn(el, function () {
-            var t0 = performance.now(), dur = 1800;
+            var t0 = performance.now(), dur = 1200;
             (function tick(t) {
                 var p = clamp((t - t0) / dur, 0, 1), e = 1 - Math.pow(2, -10 * p);
                 el.textContent = fmt(p === 1 ? to : to * e);

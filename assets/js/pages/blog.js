@@ -1,8 +1,8 @@
 /* =========================================================
    Quantum Capital: блог и статьи
-   — /blog/: фильтр рубрик без перезагрузки; карточки плавно
-     уходят, остальные переезжают на новые места (FLIP), новые
-     проявляются; рубрика сохраняется в адресе (?cat=…)
+   — /blog/: фильтр рубрик без перезагрузки; карточки не переезжают:
+     все видимые гаснут, подходящие под рубрику появляются заново,
+     с нуля; рубрика сохраняется в адресе (?cat=…)
    — статья: полоса прогресса чтения, оглавление с подсветкой
      текущего раздела, параллакс обложки, ссылки «поделиться»
    — заголовки с [data-split] режутся на строки по ширине экрана,
@@ -61,7 +61,7 @@
         var list = $('#bl-list');
         if (!list) return;
         var btns = $$('.bl-cat'), cards = $$('.bl-card', list), status = $('.bl__status');
-        var current = 'all', seq = 0, running = [], timer = 0;
+        var current = 'all', seq = 0, running = [], timer = 0, OUT = 280;
 
         function match(card, cat) { return cat === 'all' || card.getAttribute('data-cat') === cat; }
         function stopAll() { running.forEach(function (a) { a.cancel(); }); running = []; clearTimeout(timer); }
@@ -76,7 +76,8 @@
             });
             try { history.replaceState(null, '', cat === 'all' ? location.pathname : location.pathname + '?cat=' + cat); } catch (e) {}
             var n = cards.filter(function (c) { return match(c, cat); }).length;
-            if (status) status.textContent = 'Показано ' + n + ' ' + plural(n, 'статья', 'статьи', 'статей');
+            if (status) status.textContent = d.documentElement.lang === 'en' ? n + (n === 1 ? ' article' : ' articles') + ' shown'
+                : 'Показано ' + n + ' ' + plural(n, 'статья', 'статьи', 'статей');
 
             if (!animate || reduce || !list.animate) {
                 stopAll();
@@ -84,53 +85,43 @@
                 return;
             }
 
-            // недоигранная перестановка: доводим состояние до конечного и начинаем новую
+            // недоигранная смена рубрики: доводим состояние до конечного и начинаем новую
             stopAll();
             var token = ++seq;
             // появление при прокрутке больше не нужно: карточками управляет фильтр
             cards.forEach(function (c) { c.style.transition = 'none'; c.classList.add('is-in', 'is-done'); });
 
+            // карточки не переезжают: всё видимое гаснет, затем подходящие
+            // под рубрику появляются заново, с нуля, одна за другой
             var visible = cards.filter(function (c) { return !c.hidden; });
-            var leaving = visible.filter(function (c) { return !match(c, cat); });
-            var staying = visible.filter(function (c) { return match(c, cat); });
-            var entering = cards.filter(function (c) { return c.hidden && match(c, cat); });
+            var next = cards.filter(function (c) { return match(c, cat); });
             var h0 = list.offsetHeight;
 
-            leaving.forEach(function (c, i) {
+            visible.forEach(function (c) {
                 running.push(c.animate([
-                    { opacity: 1, transform: 'none' },
-                    { opacity: 0, transform: 'translate3d(0, 24px, 0) scale(.96)' }
-                ], { duration: 360, delay: i * 40, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' }));
+                    { opacity: 1 },
+                    { opacity: 0 }
+                ], { duration: OUT, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' }));
             });
 
             timer = setTimeout(function () {
                 if (token !== seq) return;
-                var first = staying.map(function (c) { return c.getBoundingClientRect(); });
                 running.forEach(function (a) { a.cancel(); });
                 running = [];
-                leaving.forEach(function (c) { c.hidden = true; });
-                entering.forEach(function (c) { c.hidden = false; });
+                cards.forEach(function (c) { c.hidden = !match(c, cat); });
                 var h1 = list.offsetHeight;
 
-                staying.forEach(function (c, i) {
-                    var r = c.getBoundingClientRect(), dx = first[i].left - r.left, dy = first[i].top - r.top;
-                    if (Math.abs(dx) + Math.abs(dy) < 1) return;
-                    running.push(c.animate([
-                        { transform: 'translate3d(' + dx + 'px,' + dy + 'px,0)' },
-                        { transform: 'none' }
-                    ], { duration: 950, easing: EXPO }));
-                });
-                entering.forEach(function (c, i) {
+                next.forEach(function (c, i) {
                     running.push(c.animate([
                         { opacity: 0, transform: 'translate3d(0, 48px, 0)' },
                         { opacity: 1, transform: 'none' }
-                    ], { duration: 1000, delay: 80 + i * 90, easing: EXPO, fill: 'backwards' }));
+                    ], { duration: 1000, delay: Math.min(i, 8) * 90, easing: EXPO, fill: 'backwards' }));
                 });
                 // высота списка меняется плавно: подвал не прыгает
                 if (Math.abs(h1 - h0) > 1) {
                     running.push(list.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 900, easing: EXPO }));
                 }
-            }, leaving.length ? 360 + (leaving.length - 1) * 40 : 0);
+            }, visible.length ? OUT : 0);
         }
 
         btns.forEach(function (b) {

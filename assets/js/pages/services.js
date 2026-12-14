@@ -395,7 +395,7 @@
         if (finePointer && !reduce) {
             var c = d.createElement('div');
             c.className = 'drag-cursor'; c.setAttribute('aria-hidden', 'true');
-            c.innerHTML = '<span>листать</span>';
+            c.innerHTML = '<span>' + (d.documentElement.lang === 'en' ? 'drag' : 'листать') + '</span>';
             d.body.appendChild(c);
             var cx = -200, cy = -200, tx = -200, ty = -200, s = 0, ts = 0, craf = 0;
             var cloop = function () {

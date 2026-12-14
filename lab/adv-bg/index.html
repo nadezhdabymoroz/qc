@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Фон для 3D-логотипа — 5 вариантов</title>
+    <link rel="icon" href="https://qc.kz/wp-content/themes/quantum/img/logo.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap">
+    <style>
+        :root { --grad: linear-gradient(180deg, #02726e 0%, #003c3a 100%); }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { margin: 0; background: #f5f5f5; color: #444; font: 500 16px/1.35 "Inter Tight", system-ui, sans-serif; letter-spacing: -.03em; }
+
+        /* сцена: слои фона, поверх — прозрачный холст с 3D */
+        .stage { position: fixed; inset: 0; overflow: hidden; }
+        .bg { position: absolute; inset: 0; opacity: 0; }
+        .bg.is-first { opacity: 1; }
+        .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+        /* 1. Мягкая виньетка: текущий фон, края затемнены */
+        .bg--1 {
+            background:
+                radial-gradient(ellipse 72% 72% at 50% 50%, rgba(30, 30, 34, 0) 42%, rgba(30, 30, 34, .4) 100%),
+                radial-gradient(75% 133% at 62% 45%, #e3e2e4 0%, #d5d4d6 45%, #b8b6b9 100%);
+        }
+        /* 2. Свет за логотипом и мягкая тень под ним */
+        .bg--2 {
+            background:
+                radial-gradient(30vw 2.6vw at 50% 69%, rgba(20, 20, 24, .3), rgba(20, 20, 24, 0)),
+                radial-gradient(circle at 50% 47%, #fbfbfb 0, #e3e3e5 17%, #bcbcc0 42%, #919196 72%, #727277 100%);
+        }
+        /* 3. Фирменный зелёный уходит в края */
+        .bg--3 {
+            background:
+                radial-gradient(ellipse 74% 80% at 50% 48%, rgba(0, 60, 58, 0) 44%, rgba(0, 60, 58, .3) 78%, rgba(0, 46, 44, .7) 112%),
+                radial-gradient(75% 133% at 50% 45%, #e6e6e8 0%, #d6d7d8 50%, #b9bcbc 100%);
+        }
+        /* 4. Студия: стена переходит в пол, линия горизонта, тень под логотипом */
+        .bg--4 {
+            background:
+                radial-gradient(30vw 2.4vw at 50% 72%, rgba(20, 20, 24, .34), rgba(20, 20, 24, 0)),
+                linear-gradient(180deg, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, .55) 64.5%, rgba(255, 255, 255, 0) 67%),
+                radial-gradient(ellipse 90% 120% at 50% 40%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, .2) 100%),
+                linear-gradient(180deg, #ededef 0%, #dcdcdf 56%, #cacace 64.5%, #b3b3b8 80%, #98989e 100%);
+        }
+        /* 5. Графит с зерном: тёмная сцена, светлое стекло на контрасте */
+        .bg--5 { background: radial-gradient(ellipse 70% 80% at 50% 45%, #57595d 0, #36383b 45%, #1c1d1f 100%); }
+        .bg--5::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: .14;
+            mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* шапка стенда */
+        .top { position: fixed; z-index: 3; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 24px 40px; pointer-events: none; }
+        .top a { pointer-events: auto; color: inherit; text-decoration: none; }
+        .top .logo-svg { display: block; width: 86px; height: auto; color: #444; }
+        .top__left { display: flex; align-items: center; }
+        .top__title { margin-left: 24px; font-size: 15px; color: rgba(68, 68, 68, .7); }
+        .top__back { font-size: 15px; }
+        .top, .top .logo-svg, .top__title { transition: color .5s ease; }
+        /* на тёмном варианте шапка светлая */
+        .is-dark .top, .is-dark .top .logo-svg { color: #f2f2f2; }
+        .is-dark .top__title { color: rgba(242, 242, 242, .7); }
+
+        /* подписи вариантов */
+        .slides { position: relative; z-index: 2; }
+        .slide { height: 130vh; display: flex; align-items: flex-end; padding: 0 40px 6vh; }
+        .slide:first-child { height: 100vh; }
+        .card { position: sticky; bottom: 6vh; max-width: 440px; padding: 20px 24px 22px; border-radius: 16px; background: rgba(245, 245, 245, .82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 10px 40px rgba(0, 0, 0, .08); }
+        .card__num { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; color: rgba(68, 68, 68, .55); }
+        .card__num i { width: 10px; height: 10px; border-radius: 50%; background: var(--grad); }
+        .card h2 { margin: 0 0 8px; font: 400 34px/1 "Times New Roman", Times, serif; letter-spacing: -.03em; color: #003c3a; }
+        .card p { margin: 0; font-size: 15px; color: rgba(68, 68, 68, .88); }
+
+        /* переключатель вариантов */
+        .nav { position: fixed; z-index: 3; right: 40px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; }
+        .nav button { width: 44px; height: 44px; border: 1px solid rgba(68, 68, 68, .2); border-radius: 50%; background: rgba(245, 245, 245, .8); color: #444; font: 500 15px "Inter Tight", sans-serif; cursor: pointer; transition: background .3s, color .3s, border-color .3s; }
+        .nav button.is-active { background: #02726e; border-color: #02726e; color: #fff; }
+
+        .hint { position: fixed; z-index: 3; left: 50%; bottom: 20px; margin: 0; transform: translateX(-50%); font-size: 13px; color: rgba(68, 68, 68, .6); transition: opacity .4s; }
+        .is-scrolled .hint { opacity: 0; }
+
+        @media (max-width: 700px) {
+            .top { padding: 16px 20px; }
+            .top__title { display: none; }
+            .slide { padding: 0 20px 4vh; }
+            .card h2 { font-size: 26px; }
+            .nav { right: 12px; }
+            .nav button { width: 36px; height: 36px; }
+        }
+    </style>
+    <script type="importmap">{ "imports": { "three": "/qc/assets/js/vendor/three/three.module.min.js" } }</script>
+</head>
+<body>
+    <div class="stage" aria-hidden="true">
+        <div class="bg bg--1 is-first"></div>
+        <div class="bg bg--2"></div>
+        <div class="bg bg--3"></div>
+        <div class="bg bg--4"></div>
+        <div class="bg bg--5"></div>
+    </div>
+
+    <header class="top">
+        <div class="top__left">
+            <a href="/qc/" class="header__logo" aria-label="Quantum Capital, главная"><svg class="logo-svg" aria-hidden="true" focusable="false" viewBox="0 0 86 38" fill="none" xmlns="http://www.w3.org/2000/svg"> <g clip-path="url(#qc-logo-clip)"> <path fill-rule="evenodd" clip-rule="evenodd" d="M8.17959 0.0852705C7.13055 0.137373 6.11745 0.40736 5.21225 0.817865C4.57281 1.10838 3.96933 1.45415 3.3893 1.89307C2.78114 2.3541 2.20893 2.9667 1.76023 3.57141C0.862834 4.78081 0.304698 6.12127 0.0826933 7.61173C-0.0173649 8.28906 0.00139532 9.01218 0.00139532 9.72898C0.00139532 10.7016 0.00139532 11.6726 0.00139532 12.6451C0.00139532 15.3324 0.00139532 18.0212 0.00139532 20.7084C0.00139532 22.0773 0.00139532 23.4446 0.00139532 24.8135C0.00139532 25.8871 -0.0189287 26.9686 0.131159 27.9743C0.190568 28.3706 0.309388 28.7764 0.437588 29.1475C0.720566 29.9653 1.06295 30.7342 1.56636 31.4605C2.97031 33.4862 5.12469 34.7666 7.39007 35.1093C8.14363 35.2229 8.94567 35.2071 9.74458 35.2071C10.7718 35.2071 11.7989 35.2071 12.826 35.2071C17.1332 35.2071 21.4405 35.2071 25.746 35.2071C26.9608 35.2071 28.1772 35.2071 29.392 35.2071C30.3503 35.2071 31.3509 35.2639 32.2639 35.125C33.0034 35.0129 33.7038 34.8109 34.3776 34.5393C35.5377 35.3603 36.6618 36.2681 37.7968 37.1286C37.9923 37.277 38.1861 37.4239 38.3769 37.5691C38.6254 37.757 38.863 37.9827 39.2164 37.9117C39.4462 37.8659 39.6026 37.6623 39.6839 37.4554C39.7339 37.3275 39.7401 37.2139 39.748 37.0639C39.7667 36.7291 39.7637 36.3676 39.7637 36.0218C39.7637 34.023 39.7637 32.0257 39.7637 30.0269C39.7637 24.5814 39.748 19.1264 39.748 13.6714C39.748 12.4494 39.748 11.2273 39.748 10.0069C39.748 9.18585 39.7823 8.33958 39.6667 7.56278C39.4978 6.42916 39.1039 5.39973 38.5691 4.41926C37.7187 2.85776 36.1506 1.54887 34.6168 0.85102C34.2651 0.691554 33.8977 0.522617 33.5193 0.427886C32.9659 0.288945 32.3858 0.132637 31.7934 0.102638C30.8928 0.056851 29.9626 0.0868497 29.0511 0.0868497C27.3251 0.0868497 25.5991 0.0868497 23.8731 0.0868497C20.3789 0.0868497 16.8831 0.0868497 13.3888 0.0868497C12.2273 0.0868497 11.0657 0.0868497 9.90406 0.0868497C9.33183 0.0868497 8.75024 0.0584301 8.17803 0.0868497L8.17959 0.0852705ZM12.5008 7.20595C12.9386 7.18385 13.3842 7.20595 13.8235 7.20595C14.7162 7.20595 15.6089 7.20595 16.5017 7.20595C19.1798 7.20595 21.8563 7.20595 24.5344 7.20595C25.1426 7.20595 25.7492 7.20595 26.3574 7.20595C26.8639 7.20595 27.3658 7.19964 27.8411 7.27069C28.1584 7.31805 28.4648 7.42699 28.7604 7.5312C29.5123 7.79644 30.2222 8.25748 30.8084 8.91587C31.0054 9.1369 31.1852 9.37532 31.34 9.61688C31.7636 10.2768 31.9965 11.0268 32.1138 11.8162C32.1639 12.1525 32.1466 12.5093 32.1466 12.8583C32.1466 13.3904 32.1466 13.9225 32.1466 14.4546C32.1466 17.0502 32.1466 19.6458 32.1466 22.2415C30.1408 22.2415 28.135 22.2415 26.1307 22.2415C25.7539 22.2415 25.3786 22.2415 25.0019 22.2415C24.8127 22.2415 24.5891 22.2146 24.4219 22.2747C24.2905 22.322 24.156 22.4625 24.0826 22.5841C23.7965 23.0657 24.4094 23.4825 24.7283 23.7572C25.4131 24.3445 26.1353 24.8924 26.8248 25.4844C27.1579 25.7702 27.5346 26.0229 27.8567 26.3323C28.3101 26.765 28.3914 27.5575 27.8411 27.9286C27.7535 27.9869 27.6675 28.0327 27.5674 28.0596C27.4455 28.0912 27.3095 28.0691 27.1798 28.0754C26.778 28.0975 26.3496 28.0912 25.9384 28.0912C24.8361 28.0912 23.734 28.0912 22.6318 28.0912C20.2116 28.0912 17.793 28.0912 15.3728 28.0912C14.7162 28.0912 14.0611 28.0912 13.4045 28.0912C12.9464 28.0912 12.4837 28.1085 12.0491 28.0422C10.8233 27.8559 9.68675 27.2591 8.82216 26.2345C8.57201 25.9361 8.34375 25.595 8.17647 25.2571C7.92789 24.755 7.74497 24.1977 7.66054 23.6278C7.57143 23.0294 7.61207 22.3663 7.61207 21.7378C7.61207 20.9011 7.61207 20.0658 7.61207 19.229C7.61207 17.6865 7.61207 16.1455 7.61207 14.603C7.61207 14.0377 7.61207 13.4741 7.61207 12.9088C7.61207 12.4888 7.60113 12.0688 7.66054 11.671C7.84972 10.3968 8.48915 9.20006 9.56321 8.33169C9.8978 8.0617 10.2683 7.85171 10.6435 7.67961C11.2158 7.41911 11.8349 7.24069 12.4993 7.20753L12.5008 7.20595Z" fill="currentColor" /> <path fill-rule="evenodd" clip-rule="evenodd" d="M40.7608 0.0757842C42.12 1.32003 43.0667 2.60184 43.6118 4.18257C43.7045 4.45176 43.8141 4.72722 43.8821 5.0058C43.9917 5.45029 44.1169 5.90729 44.1849 6.36273C44.225 6.63975 44.2589 6.91521 44.3129 7.18597C44.8258 7.13432 57.4959 7.1531 58.2403 7.1531C58.733 7.1531 59.2395 7.13119 59.706 7.20162C60.4272 7.31117 61.1268 7.5788 61.7292 7.97634C62.3422 8.38013 62.8828 8.9639 63.2751 9.57432C63.4372 9.82626 63.6024 10.0924 63.6735 10.3819C63.7569 10.7231 63.831 11.1033 63.848 11.4633C63.8573 11.6496 63.8372 11.8295 63.8634 12.0127C63.9145 12.3617 64.1229 12.7107 64.4365 12.9173C64.8797 13.2085 65.5175 13.127 66.0781 13.127C67.2519 13.127 68.4257 13.127 69.5993 13.127C70.2588 13.127 70.8673 13.1787 71.3044 12.6262C71.5886 12.2662 71.5746 11.8296 71.5746 11.3506C71.5746 10.77 71.5746 10.1878 71.5746 9.60719C71.5746 8.84965 71.5685 8.10624 71.4634 7.39412C71.3939 6.92616 71.2642 6.4582 71.1129 6.02154C70.6264 4.6114 69.8294 3.27482 68.5955 2.21056C68.2496 1.91163 67.882 1.64713 67.5113 1.40297C66.4689 0.715905 65.2704 0.349674 64.021 0.160299C63.6009 0.0961303 63.17 0.133693 62.7299 0.111782C62.228 0.0867403 61.6983 0.0961313 61.184 0.0961313C60.2218 0.0961313 59.2797 0.0804792 58.3161 0.0804792L40.7578 0.0742188L40.7608 0.0757842ZM65.0573 21.7819C64.5569 21.8321 64.1168 22.156 63.9253 22.6381C63.831 22.8776 63.8588 23.1733 63.845 23.4457C63.8233 23.8854 63.7261 24.3471 63.6056 24.7541C63.2905 25.8168 62.2527 26.8122 61.2797 27.3051C61.1021 27.3959 60.926 27.4977 60.7376 27.5634C60.3546 27.6996 59.9546 27.7919 59.5422 27.8545C59.4094 27.8748 59.2812 27.8623 59.1439 27.8702C58.7206 27.8936 58.2712 27.8858 57.8373 27.8858C56.8489 27.8858 55.862 27.8858 54.8736 27.8858C52.6218 27.8858 50.3701 27.8858 48.1169 27.8858C47.3832 27.8858 46.6512 27.8858 45.9176 27.8858C45.428 27.8858 44.9214 27.9014 44.452 27.8529C44.452 30.2005 44.4195 32.5654 44.4195 34.9099C48.7639 34.9099 53.1083 34.9099 57.4542 34.9099C58.2295 34.9099 59.0048 34.9099 59.7801 34.9099C60.1662 34.9099 60.5584 34.8912 60.943 34.9099C61.6627 34.9459 62.438 34.9459 63.1577 34.9099C63.5052 34.8927 63.831 34.8958 64.1615 34.8457C65.7275 34.6079 67.1191 34.0021 68.3685 32.9879C68.8812 32.5732 69.3925 32.0661 69.7862 31.534C70.0704 31.1505 70.3283 30.7499 70.5507 30.3398C71.2797 28.997 71.57 27.5023 71.57 25.8511C71.57 25.1359 71.57 24.4191 71.57 23.7039C71.57 23.0935 71.5994 22.5708 71.1716 22.1372C70.7299 21.6896 70.0426 21.7819 69.4187 21.7819C68.441 21.7819 67.4634 21.7819 66.4874 21.7819C66.0179 21.7819 65.5207 21.735 65.0527 21.7819H65.0573Z" fill="currentColor" /> <path d="M80.5094 9.75973C79.118 9.75973 77.9938 9.32621 77.1369 8.4591C76.28 7.58348 75.8516 6.43583 75.8516 5.01614C75.8516 3.58795 76.28 2.4403 77.1369 1.57319C77.9938 0.697573 79.118 0.259766 80.5094 0.259766C81.9093 0.259766 83.0377 0.697573 83.8946 1.57319C84.7515 2.4403 85.1799 3.58795 85.1799 5.01614C85.1799 6.43583 84.7515 7.58348 83.8946 8.4591C83.0377 9.32621 81.9093 9.75973 80.5094 9.75973ZM80.5094 8.82889C81.6378 8.82889 82.5413 8.48035 83.2201 7.78326C83.9073 7.08616 84.251 6.16379 84.251 5.01614C84.251 3.86849 83.9073 2.94612 83.2201 2.24903C82.5413 1.54344 81.6378 1.19063 80.5094 1.19063C79.3894 1.19063 78.4859 1.54344 77.7987 2.24903C77.1115 2.94612 76.7678 3.86849 76.7678 5.01614C76.7678 6.16379 77.1115 7.08616 77.7987 7.78326C78.4859 8.48035 79.3894 8.82889 80.5094 8.82889ZM78.8041 7.24768V2.49131H80.7766C81.3026 2.49131 81.7269 2.63158 82.0493 2.91211C82.3717 3.19266 82.5329 3.5582 82.5329 4.00876C82.5329 4.59534 82.2783 5.02464 81.7693 5.29668L82.9147 7.24768H81.7184L80.7639 5.53896H79.8604V7.24768H78.8041ZM79.8604 4.60809H80.7766C80.9803 4.60809 81.1414 4.56133 81.2602 4.46782C81.3875 4.36581 81.4511 4.23404 81.4511 4.07252V3.945C81.4511 3.79198 81.3875 3.66871 81.2602 3.5752C81.1414 3.47319 80.9803 3.42218 80.7766 3.42218H79.8604V4.60809Z" fill="currentColor" /> </g> <defs> <clipPath id="qc-logo-clip"> <rect width="85.3299" height="38" fill="currentColor" /> </clipPath> </defs> </svg></a>
+            <span class="top__title">Фон для 3D-логотипа в «Преимуществах» — 5 вариантов</span>
+        </div>
+        <a class="top__back" href="/qc/about-us/#adv">← О компании</a>
+    </header>
+
+    <nav class="nav" aria-label="Варианты фона">
+        <button type="button" class="is-active">1</button>
+        <button type="button">2</button>
+        <button type="button">3</button>
+        <button type="button">4</button>
+        <button type="button">5</button>
+    </nav>
+
+    <main class="slides">
+        <section class="slide"><div class="card">
+            <span class="card__num"><i></i>Вариант 1</span>
+            <h2>Мягкая виньетка</h2>
+            <p>Текущий светлый фон, края плавно затемнены. Самое спокойное решение: взгляд сразу уходит в центр, к логотипу.</p>
+        </div></section>
+        <section class="slide"><div class="card">
+            <span class="card__num"><i></i>Вариант 2</span>
+            <h2>Свет за логотипом</h2>
+            <p>Яркое пятно позади логотипа, по краям — тёмно-серый. Снизу мягкая тень: логотип будто висит над поверхностью.</p>
+        </div></section>
+        <section class="slide"><div class="card">
+            <span class="card__num"><i></i>Вариант 3</span>
+            <h2>Фирменный зелёный по краям</h2>
+            <p>Центр светлый, к краям фон уходит в фирменный тёмно-зелёный — связывает 3D с цветами сайта.</p>
+        </div></section>
+        <section class="slide"><div class="card">
+            <span class="card__num"><i></i>Вариант 4</span>
+            <h2>Студия с полом</h2>
+            <p>Стена переходит в пол с мягкой линией горизонта, под логотипом тень — как предметная съёмка в студии.</p>
+        </div></section>
+        <section class="slide"><div class="card">
+            <span class="card__num"><i></i>Вариант 5</span>
+            <h2>Графит с зерном</h2>
+            <p>Тёмная сцена с лёгким зерном: светлое стекло на контрасте смотрится ярче и дороже. Самый смелый вариант.</p>
+        </div></section>
+    </main>
+
+    <p class="hint">Листайте вниз — логотип крутится, фон меняется · клавиши 1–5</p>
+
+    <script type="module">
+        // стенд: тот же стеклянный логотип, что в секции, на прозрачном холсте;
+        // фоны — CSS-слои под ним, при прокрутке плавно сменяют друг друга
+        import { loadThree, createGlassLogo } from '/qc/assets/js/adv-3d.js?v=1792778878';
+
+        const stage = document.querySelector('.stage');
+        const layers = Array.from(document.querySelectorAll('.bg'));
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const buttons = Array.from(document.querySelectorAll('.nav button'));
+
+        const { THREE, SVGLoader } = await loadThree();
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+        renderer.toneMapping = THREE.NeutralToneMapping;
+        renderer.setClearColor(0x000000, 0);
+        stage.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(22, 1, 1, 2000);
+        const paths = Array.from(document.querySelectorAll('.header__logo svg path')).slice(0, 2).map(p => p.getAttribute('d'));
+        const logo = createGlassLogo(THREE, SVGLoader, renderer, paths);
+        scene.add(logo.group);
+
+        // размер как в раскрытой сцене секции: треть ширины кадра 16:9
+        const TAN = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        function resize() {
+            const w = innerWidth, h = innerHeight;
+            renderer.setSize(w, h, false);
+            camera.aspect = w / h;
+            camera.position.set(0, 0, logo.width * h / (.33 * Math.max(w, h * 16 / 9) * 2 * TAN));
+            camera.lookAt(0, 0, 0);
+            camera.updateProjectionMatrix();
+            renderer.render(scene, camera);
+        }
+
+        // где мы: дробный номер варианта по центрам подписей
+        function progress() {
+            const mid = scrollY + innerHeight / 2;
+            const c = slides.map(s => s.offsetTop + s.offsetHeight / 2);
+            if (mid <= c[0]) return 0;
+            for (let i = 1; i < c.length; i++) if (mid <= c[i]) return i - 1 + (mid - c[i - 1]) / (c[i] - c[i - 1]);
+            return c.length - 1;
+        }
+
+        // логотип крутится от прокрутки, как в секции: один оборот на 2 экрана
+        let angle = -.45, raf = 0;
+        function frame() {
+            raf = 0;
+            const to = -.45 + scrollY / (innerHeight * 2) * Math.PI * 2;
+            angle += (to - angle) * .12;
+            if (Math.abs(to - angle) < 1e-4) angle = to;
+            logo.group.rotation.y = angle;
+            renderer.render(scene, camera);
+
+            const p = progress();
+            layers.forEach((l, i) => { l.style.opacity = Math.max(0, 1 - Math.abs(p - i)).toFixed(3); });
+            buttons.forEach((b, i) => b.classList.toggle('is-active', i === Math.round(p)));
+            document.documentElement.classList.toggle('is-scrolled', scrollY > 40);
+            document.documentElement.classList.toggle('is-dark', p > 3.5);
+            if (angle !== to) raf = requestAnimationFrame(frame);
+        }
+        const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+        addEventListener('scroll', kick, { passive: true });
+        addEventListener('resize', () => { resize(); kick(); });
+
+        function go(i) {
+            const s = slides[i];
+            scrollTo({ top: s.offsetTop + s.offsetHeight / 2 - innerHeight / 2, behavior: 'smooth' });
+        }
+        buttons.forEach((b, i) => b.addEventListener('click', () => go(i)));
+        addEventListener('keydown', e => { const n = +e.key; if (n >= 1 && n <= 5) go(n - 1); });
+
+        resize();
+        frame();
+    </script>
+</body>
+</html>

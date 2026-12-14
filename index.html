@@ -11,6 +11,9 @@
     <!-- Превью ссылки в мессенджерах и соцсетях; на остальные страницы свои значения ставит build-pages.py,
          картинки рисует tools/make-previews.mjs -->
     <link rel="canonical" href="https://nadezhdabymoroz.github.io/qc/">
+    <link rel="alternate" hreflang="ru" href="https://qc.kz/">
+    <link rel="alternate" hreflang="en" href="https://qc.kz/en/">
+    <link rel="alternate" hreflang="x-default" href="https://qc.kz/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Quantum Capital">
     <meta property="og:locale" content="ru_RU">
@@ -69,13 +72,13 @@
     </style>
 
     <!-- Основные стили не блокируют первый кадр: прелоадер появляется сразу, а скрывается только после их загрузки -->
-    <link rel="stylesheet" href="assets/css/style.css?v=1797074659" media="print" onload="this.media='all';this.setAttribute('data-loaded','')" data-preload>
-    <noscript><link rel="stylesheet" href="assets/css/style.css?v=1797074659"></noscript>
+    <link rel="stylesheet" href="assets/css/style.css?v=1797251196" media="print" onload="this.media='all';this.setAttribute('data-loaded','')" data-preload>
+    <noscript><link rel="stylesheet" href="assets/css/style.css?v=1797251196"></noscript>
     <!-- страница по ссылке подгружается при наведении: переход без ожидания -->
     <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
     <script src="assets/js/vendor/lenis.min.js?v=1797002964" defer></script>
-    <script src="assets/js/main.js?v=1797079043" defer></script>
-    <script src="assets/js/sections.js?v=1797079050" defer></script>
+    <script src="assets/js/main.js?v=1797246481" defer></script>
+    <script src="assets/js/sections.js?v=1797241394" defer></script>
 </head>
 
 <body>
@@ -316,6 +319,7 @@
                     <ul class="dropdown__list">
                         <li><a class="dropdown__item" href="/qc/mutual-funds/"><span>Mutual Funds</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
                         <li><a class="dropdown__item" href="/qc/private-equity-funds/"><span>Private Equity Funds</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
+                        <li><a class="dropdown__item" href="/qc/strategies/"><span>Стратегии</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
                         <li><a class="dropdown__item" href="/qc/other-services/"><span>Прочие услуги</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
                     </ul>
                 </div>
@@ -329,8 +333,8 @@
             </nav>
 
             <ul class="header__langs">
-                <li><a href="https://qc.kz/en/" hreflang="en">en</a></li>
-                <li><a href="/qc/" class="is-active" aria-current="true">ru</a></li>
+                <li><a href="/qc/en/" hreflang="en">en</a></li>
+                <li><a href="/qc/" class="is-active" aria-current="true" hreflang="ru">ru</a></li>
             </ul>
 
             <button class="header__cta" type="button" data-open-contact>
@@ -359,7 +363,7 @@
         </nav>
         <div class="mobile-menu__foot container">
             <button class="mobile-menu__cta" type="button" data-open-contact>Связаться с нами</button>
-            <span class="mobile-menu__langs"><a href="https://qc.kz/en/">en</a> / <a href="/qc/" class="is-active">ru</a></span>
+            <span class="mobile-menu__langs"><a href="/qc/en/" hreflang="en">en</a> / <a href="/qc/" class="is-active" aria-current="true" hreflang="ru">ru</a></span>
         </div>
     </div>
 
@@ -547,7 +551,7 @@
                         <span class="line"><span>надежный партнер</span></span>
                     </h2>
                 </div>
-                <div class="team__body" id="team-slider">
+                <div class="team__body team__body--over" id="team-slider">
                     <div class="team__info">
                         <div class="team__nav" data-reveal="fade">
                             <button class="round-btn" type="button" data-dir="-1" aria-label="Предыдущий"><svg aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
@@ -572,7 +576,7 @@
                             <article class="team__text">
                                 <h3 class="team__name">Саян Биримжан</h3>
                                 <p class="team__role">Финансовый директор</p>
-                                <p class="team__bio">Финансовый специалист с более чем 14-летним опытом в сфере управления инвестициями, структурирования фондов и стратегического консультирования в Казахстане и Юго-Восточной Азии. Руководил разработкой и управлением рисками инвестиционных продуктов, включая облигационные и венчурные фонды в США и Сингапуре. Ранее работал в Ernst &amp; Young и PwC. Магистр финансов, Университет Warwick.</p>
+                                <p class="team__bio">Финансовый специалист с более чем 14-летним опытом в сфере управления инвестициями, структурирования фондов и стратегического консультирования в Казахстане и Юго-Восточной Азии. Руководил разработкой и управлением рисками инвестиционных продуктов, включая облигационные и венчурные фонды в США и Сингапуре. Консультировал финансовые институты, корпорации и государственные структуры по вопросам инвестиций, финансового моделирования и развития экосистем. Ранее работал в Ernst &amp; Young и PwC. Магистр финансов, Университет Warwick.</p>
                             </article>
                             <article class="team__text">
                                 <h3 class="team__name">Мейiржан Аблаев</h3>

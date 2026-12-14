@@ -15,6 +15,7 @@
 
     var d = document, w = window, html = d.documentElement;
     var reduce = w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function byLang(ru, en) { return html.lang === 'en' ? en : ru; } // тексты из скрипта на языке страницы
     var finePointer = w.matchMedia('(hover: hover) and (pointer: fine)').matches;
     var DPR = Math.min(w.devicePixelRatio || 1, 2);
 
@@ -197,7 +198,7 @@
         var to = +el.getAttribute('data-count'), pre = el.getAttribute('data-prefix') || '',
             suf = el.getAttribute('data-suffix') || '', grp = el.getAttribute('data-group') || '';
         if (reduce) { el.textContent = pre + formatNum(to, grp) + suf; return; }
-        var t0 = performance.now(), dur = 2200;
+        var t0 = performance.now(), dur = 1300;
         var max = parseFloat(getComputedStyle(el).fontSize) * .03;
         var SLOW = 8, FAST = 28;      // смен цифры в секунду: до SLOW размытия нет, от FAST — полное
         var places = [], len = 0;     // places[0] — единицы, places[1] — десятки и т. д.
@@ -497,16 +498,25 @@
     /* =====================================================
        КОМАНДА: бесконечная лента, активное фото увеличивается, текст сменяется
        pos — непрерывное положение ленты (3.4 — между 4-м и 5-м фото), растёт без предела,
-       а каждое фото занимает ближайшее к нему место по кругу. Нужно не меньше 5 фото:
-       столько помещается на экран вместе с тем, что въезжает и уезжает.
+       а каждое фото занимает ближайшее к нему место по кругу. Фото в ленте повторены дважды:
+       на экране их пять, и ещё нужны те, что въезжают и уезжают.
        ===================================================== */
     (function team() {
         var root = $('#team-slider');
         if (!root) return;
-        var track = $('.team__track', root), photos = $$('.team__photo', root), texts = $$('.team__text', root);
+        var track = $('.team__track', root), texts = $$('.team__text', root);
         var box = $('.team__texts', root), view = $('.team__viewport', root);
-        var n = photos.length;
-        var pos = Math.min(1, n - 1), target = pos, aim = pos, vel = 0, raf = 0, last = 0;
+        var nav = $('.team__nav', root), btn = $('.team__btn', root);
+        var over = w.matchMedia('(min-width: 1025px)'); // текст стоит над лентой
+        var m = texts.length; // сотрудников
+        $$('.team__photo', root).forEach(function (p) {
+            var c = p.cloneNode(true);
+            $('button', c).tabIndex = -1; // с клавиатуры каждый сотрудник — один раз
+            track.appendChild(c);
+        });
+        var photos = $$('.team__photo', root), n = photos.length, idx = 0;
+        var L = 1; // малых фото слева от активного
+        var pos = Math.min(1, m - 1), target = pos, aim = pos, vel = 0, raf = 0, last = 0;
         function wrap(v, from) { return ((v - from) % n + n) % n + from; } // в пределах [from, from + n)
 
         /* ---------- размеры ---------- */
@@ -521,6 +531,7 @@
             B = photos[0].offsetWidth; H = track.clientHeight; R = parseFloat(getComputedStyle(photos[0]).borderTopLeftRadius) || 0;
             if (!B || !H) return;
             one = S < 1;
+            L = over.matches ? 2 : 1;
             // малое фото — уменьшенное большое; если оно вытянуто сильнее, исходный кадр делаем выше
             E = one ? H : Math.max(H, Sh * B / S);
             photos.forEach(function (p, k) {
@@ -529,17 +540,17 @@
             });
             draw();
         }
-        // левый край места с номером v: слева одно малое фото, затем активное, дальше малые
+        // левый край места с номером v: слева L малых фото, затем активное, дальше малые
         function slot(v) {
             if (one) return v * (B + G);
-            if (v <= 0) return (v + 1) * (S + G);
-            if (v <= 1) return S + G + v * (B + G);
-            return S + G + B + G + (v - 1) * (S + G);
+            if (v <= 0) return (v + L) * (S + G);
+            if (v <= 1) return L * (S + G) + v * (B + G);
+            return L * (S + G) + B + G + (v - 1) * (S + G);
         }
         function draw() {
             if (!B) return;
             for (var k = 0; k < n; k++) {
-                var v = wrap(k - pos, -2), a = one ? 1 : Math.max(0, 1 - Math.abs(v)); // a: 1 — активное, 0 — малое
+                var v = wrap(k - pos, -(L + 2)), a = one ? 1 : Math.max(0, 1 - Math.abs(v)); // a: 1 — активное, 0 — малое
                 var sc = one ? 1 : (S + (B - S) * a) / B, vis = one ? H : (Sh + (H - Sh) * a) / sc, cut = E - vis;
                 var st = photos[k].style;
                 st.transform = 'translate3d(' + slot(v).toFixed(2) + 'px,0,0) scale(' + sc.toFixed(5) + ')';
@@ -573,21 +584,38 @@
         }
         function go(t) {
             target = t;
-            var idx = wrap(Math.round(t), 0);
-            photos.forEach(function (p, k) { p.classList.toggle('is-active', k === idx); });
+            var at = wrap(Math.round(t), 0);
+            idx = at % m;
+            photos.forEach(function (p, k) { p.classList.toggle('is-active', k === at); });
             texts.forEach(function (x, k) { x.classList.toggle('is-active', k === idx); });
+            lift();
             run();
         }
 
-        // высота блока текста = самый длинный текст, чтобы кнопка под ним не прыгала
+        // Место под текст — по самому длинному, чтобы при листании ничего не прыгало.
+        // Если текст с кнопкой не помещаются над малыми фото, лента становится выше.
+        var mx = 0;
+        function px(el, prop) { return parseFloat(getComputedStyle(el)[prop]) || 0; }
         function fit() {
-            var mx = 0;
+            mx = 0;
             texts.forEach(function (t) {
                 t.style.position = 'relative';
                 mx = Math.max(mx, t.offsetHeight);
                 t.style.position = '';
             });
             box.style.minHeight = mx + 'px';
+            track.style.height = '';
+            if (over.matches) {
+                var need = nav.offsetHeight + px(nav, 'marginBottom') + mx + btn.offsetHeight + px(btn, 'marginTop') +
+                    px(root, 'columnGap') + probe.getBoundingClientRect().height;
+                if (need > track.clientHeight) track.style.height = Math.ceil(need) + 'px';
+            }
+            lift();
+            measure();
+        }
+        // кнопка стоит сразу под текущим текстом
+        function lift() {
+            btn.style.setProperty('--lift', (over.matches && mx ? Math.max(0, mx - texts[idx].offsetHeight) : 0) + 'px');
         }
         $$('[data-dir]', root).forEach(function (b) {
             b.addEventListener('click', function () { go(target + (+b.getAttribute('data-dir'))); });
@@ -629,7 +657,7 @@
         photos.forEach(function (p, k) {
             $('button', p).addEventListener('click', function (e) {
                 if (moved && e.detail) { e.preventDefault(); return; }
-                go(target + wrap(k - target, -2)); // к нажатому фото — с той стороны, где оно видно
+                go(target + wrap(k - target, -n / 2)); // к нажатому фото — кратчайшим путём
             });
         });
         root.addEventListener('keydown', function (e) {
@@ -639,7 +667,7 @@
 
         go(target); fit();
         watchSize(view, measure);
-        onResize(function () { measure(); fit(); });
+        onResize(fit);
         if (d.fonts && d.fonts.ready) d.fonts.ready.then(fit);
         // все фото грузим заранее: с круга они могут выехать с любой стороны
         whenVisible(root, function () { imgs.forEach(function (im) { im.loading = 'eager'; }); }, function () {}, '800px');
@@ -1123,7 +1151,7 @@
         if (!view || !finePointer || reduce) return;
         var c = d.createElement('div');
         c.className = 'drag-cursor'; c.setAttribute('aria-hidden', 'true');
-        c.innerHTML = '<span>листать</span>';
+        c.innerHTML = '<span>' + byLang('листать', 'drag') + '</span>';
         d.body.appendChild(c);
         var x = -200, y = -200, tx = -200, ty = -200, s = 0, ts = 0, raf = 0;
         function loop() {
@@ -1146,16 +1174,16 @@
        Обработчик: /api/contact.php, ответ JSON { ok, message, errors }
        ===================================================== */
     var ERR = {
-        name: { empty: 'Укажите имя' },
-        phone: { empty: 'Укажите телефон', bad: 'Не хватает цифр' },
-        mail: { empty: 'Укажите email', bad: 'Проверьте email' },
-        accept: { empty: 'Нужно согласие на обработку данных' },
-        file: { bad: 'Файл больше 10 МБ' }
+        name: { empty: byLang('Укажите имя', 'Enter your name') },
+        phone: { empty: byLang('Укажите телефон', 'Enter your phone'), bad: byLang('Не хватает цифр', 'Some digits are missing') },
+        mail: { empty: byLang('Укажите email', 'Enter your email'), bad: byLang('Проверьте email', 'Check your email') },
+        accept: { empty: byLang('Нужно согласие на обработку данных', 'Please consent to data processing') },
+        file: { bad: byLang('Файл больше 10 МБ', 'The file is larger than 10 MB') }
     };
     var THANKS = '<span class="thanks__mark" aria-hidden="true"><i></i><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="47.5" pathLength="1"/><path d="M32 49.5L43.5 61L65 37" pathLength="1"/></svg></span>' +
-        '<div class="thanks__body"><p class="thanks__title line"><span>Спасибо</span></p>' +
-        '<p class="thanks__text">Мы получили вашу заявку и свяжемся с вами в&nbsp;ближайшее время</p>' +
-        '<button class="link-arrow thanks__again" type="button"><span>Заполнить ещё одну форму</span></button></div>';
+        '<div class="thanks__body"><p class="thanks__title line"><span>' + byLang('Спасибо', 'Thank you') + '</span></p>' +
+        '<p class="thanks__text">' + byLang('Мы получили вашу заявку и свяжемся с вами в&nbsp;ближайшее время', 'We have received your request and will contact you shortly') + '</p>' +
+        '<button class="link-arrow thanks__again" type="button"><span>' + byLang('Заполнить ещё одну форму', 'Fill out another form') + '</span></button></div>';
 
     $$('form[data-endpoint]').forEach(function (form) {
         var file = $('input[type=file]', form), fileTxt = $('.file__txt', form);
@@ -1168,7 +1196,7 @@
             var v = (el.value || '').trim(), t = ERR[el.name] || {};
             if (el.type === 'checkbox') return el.required && !el.checked ? t.empty : '';
             if (el.type === 'file') return el.files[0] && el.files[0].size > 10 * 1024 * 1024 ? t.bad : '';
-            if (!v) return el.required ? t.empty || 'Заполните поле' : '';
+            if (!v) return el.required ? t.empty || byLang('Заполните поле', 'Fill in this field') : '';
             if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return t.bad;
             if (el.type === 'tel' && v.replace(/\D/g, '').length < 10) return t.bad;
             return '';
@@ -1200,7 +1228,7 @@
             });
         });
         if (file) file.addEventListener('change', function () {
-            fileTxt.textContent = file.files[0] ? file.files[0].name : 'Прикрепить файл';
+            fileTxt.textContent = file.files[0] ? file.files[0].name : byLang('Прикрепить файл', 'Attach a file');
         });
 
         /* ---------- «Сообщение» растёт вместе с текстом ---------- */
@@ -1229,7 +1257,7 @@
         function clear() {
             form.reset();
             fields.forEach(function (el) { el.QC_touched = false; mark(el, ''); });
-            if (fileTxt) fileTxt.textContent = 'Прикрепить файл';
+            if (fileTxt) fileTxt.textContent = byLang('Прикрепить файл', 'Attach a file');
             status.classList.remove('is-shown', 'is-error'); status.textContent = '';
             grow();
         }
@@ -1288,15 +1316,15 @@
             if (btn.disabled) return;
             if (!fields.map(check).every(Boolean)) {
                 var bad = fields.filter(problem)[0];
-                say(bad.closest('.field') ? 'Проверьте выделенные поля' : problem(bad), true);
+                say(bad.closest('.field') ? byLang('Проверьте выделенные поля', 'Check the highlighted fields') : problem(bad), true);
                 bad.focus();
                 return;
             }
             btn.disabled = true; form.classList.add('is-sending');
-            var wait = setTimeout(function () { say('Отправляем…'); }, 300); // при быстром ответе надпись не мелькает
+            var wait = setTimeout(function () { say(byLang('Отправляем…', 'Sending…')); }, 300); // при быстром ответе надпись не мелькает
             fetch(form.getAttribute('data-endpoint'), { method: 'POST', body: new FormData(form), credentials: 'same-origin' })
-                .then(function (r) { return r.json().catch(function () { return { ok: false, message: 'Сервер ответил ошибкой (' + r.status + '). Попробуйте позже или позвоните нам.' }; }); },
-                    function () { return { ok: false, message: 'Нет связи с сервером. Попробуйте ещё раз или позвоните нам.' }; })
+                .then(function (r) { return r.json().catch(function () { return { ok: false, message: byLang('Сервер ответил ошибкой (' + r.status + '). Попробуйте позже или позвоните нам.', 'The server returned an error (' + r.status + '). Please try again later or call us.') }; }); },
+                    function () { return { ok: false, message: byLang('Нет связи с сервером. Попробуйте ещё раз или позвоните нам.', 'No connection to the server. Please try again or call us.') }; })
                 .then(function (res) {
                     clearTimeout(wait);
                     btn.disabled = false; form.classList.remove('is-sending');
@@ -1304,7 +1332,7 @@
                     Object.keys(res.errors || {}).forEach(function (k) {
                         var el = form.elements[k]; if (el && el.closest) mark(el, res.errors[k]);
                     });
-                    say(res.message || 'Не удалось отправить', true);
+                    say(res.message || byLang('Не удалось отправить', 'Could not send the form'), true);
                 });
         });
     });

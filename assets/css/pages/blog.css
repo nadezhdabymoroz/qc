@@ -102,7 +102,8 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 1.04vw .83vw;
+    --py: 1.04vw; --px: .83vw;
+    padding: var(--py) var(--px);
     border-radius: .42vw;
     background: #fff;
     transition: transform .7s var(--ease-expo), box-shadow .7s var(--ease-expo);
@@ -127,7 +128,7 @@
     color: #444;
     transition: color .4s ease;
 }
-.bl-card__txt { margin: 1.25vw 0 2.6vw; color: rgba(68, 68, 68, .88); }
+.bl-card__txt { margin: 1.25vw 0 max(2.6vw, var(--fit, 0px)); color: rgba(68, 68, 68, .88); }
 .bl-card__foot {
     display: flex;
     align-items: center;
@@ -142,7 +143,7 @@
     flex: none;
     width: var(--marker);
     height: var(--marker);
-    transform: scale(.25); /* круг — 4 точки, в покое он размером с обычную точку */
+    transform: translate3d(0, 0, 0) scale(.25); /* круг — 4 точки, в покое он размером с обычную точку */
     transform-origin: 0 50%;
     transition: transform var(--fill-out);
 }
@@ -180,7 +181,10 @@
     .bl-card > a:hover .bl-card__title { color: var(--c-green); }
     .bl-card > a:hover .bl-card__chip { color: rgba(2, 114, 110, .8); border-color: rgba(2, 114, 110, .25); }
     .bl-card > a { --sway-delay: .7s; } /* стрелка качнётся, когда круг раскрылся */
-    .bl-card > a:hover .bl-card__go { transform: scale(1); transition: transform var(--fill-in); }
+    /* раскрываясь, круг поднимается: снизу до края карточки столько же, сколько слева (--px);
+       --fit держит над ним не меньше 12px до текста */
+    .bl-card > a { --fit: calc(var(--marker) * 3 + var(--px) - var(--py) + 12px); }
+    .bl-card > a:hover .bl-card__go { transform: translate3d(0, calc(var(--py) - var(--px) - var(--marker) * 1.5), 0) scale(1); transition: transform var(--fill-in); }
     .bl-card > a:hover .bl-card__go::after,
     .bl-card > a:hover .bl-card__go svg { opacity: 1; transition: opacity var(--fill-in); }
 }
@@ -409,10 +413,10 @@
     .bl-cat { font-size: 1.17vw; }
     .bl-cat::after { margin-left: .73vw; }
     .bl-list { gap: 1.46vw; }
-    .bl-card > a { padding: 1.46vw 1.17vw; border-radius: .59vw; }
+    .bl-card > a { --py: 1.46vw; --px: 1.17vw; border-radius: .59vw; }
     .bl-card__chip { padding: .59vw; border-radius: .29vw; font-size: 1.17vw; }
     .bl-card__title { margin-top: 2.93vw; font-size: 2.93vw; }
-    .bl-card__txt { margin: 1.76vw 0 3.66vw; }
+    .bl-card__txt { margin: 1.76vw 0 max(3.66vw, var(--fit, 0px)); }
     .bl-card__go svg { width: 1.55vw; height: 1.55vw; }
     .bl-card__date { font-size: 1.17vw; }
 
@@ -450,10 +454,10 @@
     .bl-cat { font-size: 16px; line-height: 1.3; }
     .bl-cat::after { margin-left: 10px; }
     .bl-list { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    .bl-card > a { padding: 20px 16px; border-radius: 8px; }
+    .bl-card > a { --py: 20px; --px: 16px; border-radius: 8px; }
     .bl-card__chip { padding: 8px; border-radius: 4px; font-size: 14px; }
     .bl-card__title { min-height: 0; margin-top: 20px; font-size: 24px; line-height: 1; letter-spacing: -.04em; }
-    .bl-card__txt { margin: 16px 0 32px; }
+    .bl-card__txt { margin: 16px 0 max(32px, var(--fit, 0px)); }
     .bl-card__go svg { width: 16px; height: 16px; }
     .bl-card__date { font-size: 14px; }
 
@@ -485,10 +489,10 @@
     .bl__grid { margin-top: 48px; }
     .bl-cat { font-size: 14px; }
     .bl-list { gap: 12px; }
-    .bl-card > a { padding: 12px; }
+    .bl-card > a { --py: 12px; --px: 12px; }
     .bl-card__chip { font-size: 12px; line-height: 1.3; }
     .bl-card__title { font-size: 18px; }
-    .bl-card__txt { margin: 12px 0 24px; font-size: 14px; }
+    .bl-card__txt { margin: 12px 0 max(24px, var(--fit, 0px)); font-size: 14px; }
     .bl-card__date { font-size: 12px; }
 
     .ar__body { margin-top: 32px; }

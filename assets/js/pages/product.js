@@ -62,7 +62,7 @@
     once([$('.pr-stats')], function (el) { el.classList.add('is-on'); }, { rootMargin: '0px' });
     once($$('.pr-stat'), function (el) {
         el.classList.add('is-on');
-        count($('[data-to]', el), 1900, 150);
+        count($('[data-to]', el), 1200, 100);
     }, { rootMargin: '0px 0px -18% 0px' });
 
     /* =====================================================
@@ -124,7 +124,7 @@
         once([box], function () {
             build();
             box.classList.add('is-on');
-            items.forEach(function (it, k) { count($('[data-to]', it), 1300, desk.matches ? k * 800 + 350 : k * 120); });
+            items.forEach(function (it, k) { count($('[data-to]', it), 900, desk.matches ? k * 800 + 350 : k * 120); });
         }, { rootMargin: '0px 0px -25% 0px' });
     })();
 
@@ -133,7 +133,7 @@
        ===================================================== */
     once($$('.pr-tool'), function (el) {
         el.classList.add('is-on');
-        count($('.pr-tool__pct', el), 1600, 250);
+        count($('.pr-tool__pct', el), 1100, 150);
     }, { rootMargin: '0px 0px -15% 0px' });
 
     /* =====================================================

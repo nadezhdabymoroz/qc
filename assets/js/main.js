@@ -198,10 +198,12 @@
         var hidden = false, ticking = false, started = false;
         var edge = 0;    // крайняя точка хода: от неё считается путь до смены состояния
         var headH = 0, heroEnd = 0, maxY = 0;
+        var cloudText = $('.sv-hero .crumbs'), clearTo = -1; // первый экран с облаком точек: до какой прокрутки шапка без подложки
 
         function measure() {
             headH = header.offsetHeight;
             heroEnd = hero ? hero.offsetTop + hero.offsetHeight : 0;
+            clearTo = cloudText ? Math.max(0, cloudText.offsetTop - headH) : -1; // пока под шапку не заехал текст
             maxY = html.scrollHeight - window.innerHeight;
         }
         // без «резинки» на краях страницы (iOS)
@@ -218,6 +220,7 @@
             ticking = false;
             var y = scrollPos();
             header.classList.toggle('is-solid', !hero || y >= heroEnd - headH); // светлая подложка над светлыми секциями
+            header.classList.toggle('is-clear', y <= clearTo);
             if (!started) return;
             if (y <= headH || held()) { edge = y; setHidden(false); return; }
             if (hidden) {
@@ -273,7 +276,7 @@
             btn.setAttribute('aria-expanded', String(open));
             menu.setAttribute('aria-hidden', String(!open));
             d.body.style.overflow = open ? 'hidden' : '';
-            $('.header__burger-txt', btn).textContent = open ? 'закрыть' : 'меню';
+            $('.header__burger-txt', btn).textContent = html.lang === 'en' ? (open ? 'close' : 'menu') : (open ? 'закрыть' : 'меню');
         }
         btn.addEventListener('click', function () { set(!html.classList.contains('is-menu-open')); });
         d.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
@@ -298,10 +301,9 @@
             btn.appendChild(fill);
             return fill;
         }
-        // текущий радиус круга, в том числе посреди движения
-        function radius(fill) {
-            var m = /circle\(([\d.]+)px/.exec(getComputedStyle(fill).clipPath);
-            return m ? +m[1] : 0;
+        // насколько круг открыт сейчас (0…1), в том числе посреди движения
+        function opened(fill) {
+            return parseFloat(getComputedStyle(fill).getPropertyValue('--fo')) || 0;
         }
         // переставляет центр круга без анимации: открытого целиком или полностью закрытого
         function place(btn, fill, e, open) {
@@ -314,19 +316,19 @@
             s.setProperty('--fy', y.toFixed(1) + 'px');
             s.setProperty('--fr', r + 'px');
             s.transition = 'none';
-            s.clipPath = 'circle(' + (open ? r : 0) + 'px at ' + x.toFixed(1) + 'px ' + y.toFixed(1) + 'px)';
-            void getComputedStyle(fill).clipPath; // фиксируем старт перехода
-            s.clipPath = s.transition = '';
-            return r;
+            s.setProperty('--fo', open ? 1 : 0);
+            void getComputedStyle(fill).getPropertyValue('--fo'); // фиксируем старт перехода
+            s.transition = '';
+            s.removeProperty('--fo');
         }
         function bindFill(btn) {
-            var fill = addFill(btn), full = 0;
+            var fill = addFill(btn);
             var card = btn.closest('.post--all > a'); // наводят на карточку: круг идёт из центра кнопки
             (card || btn).addEventListener('pointerenter', function (e) {
-                if (radius(fill) < 1) full = place(btn, fill, card ? null : e, false);
+                if (opened(fill) < .02) place(btn, fill, card ? null : e, false);
             });
             if (!card) btn.addEventListener('pointerleave', function (e) {
-                if (full && radius(fill) > full * .98) full = place(btn, fill, e, true);
+                if (opened(fill) > .98) place(btn, fill, e, true);
             });
         }
         function bindSway(el) {

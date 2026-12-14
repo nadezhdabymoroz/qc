@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Анимации фигур — тестовая страница</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap">
+    <style>
+        /* Стенд не связан со стилями и скриптами сайта: здесь можно менять всё.
+           Утверждённую анимацию переносим на сайт отдельно. Откуда фигуры:
+           1–7 — .sv-ico (services.css, services.js); они же заменят рисунки .pr-icon на страницах продуктов;
+           8   — .ahero__deco (style.css, sections.js);
+           9   — .ml-hero__deco (machine-learning.css, machine-learning.js). */
+        :root { --dot: #077a74; --u: min(1px, .0521vw); /* размер единицы рисунка: как на сайте, 1px на экране 1920 */ --ease: cubic-bezier(.55, -.01, .19, 1); /* график скорости всех фигур; тот же — EASE в скрипте */ }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 40px; background: #f5f5f5; color: #444; font: 400 16px/1.35 "Inter Tight", system-ui, sans-serif; letter-spacing: -.02em; }
+        h1 { margin: 0; font: 400 44px/1 "Times New Roman", Times, serif; }
+        .hint { margin: 12px 0 40px; color: rgba(68, 68, 68, .7); }
+        .figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(68, 68, 68, .14); border: 1px solid rgba(68, 68, 68, .14); }
+        .fig { padding: 40px 32px 32px; background: #f5f5f5; }
+        .fig__play { display: flex; align-items: center; justify-content: center; width: 100%; height: calc(406 * var(--u)); margin: 0 0 32px; padding: 0; border: 0; background: none; cursor: pointer; }
+        .fig__play:focus-visible { outline: 2px solid var(--dot); outline-offset: 8px; }
+        .fig__play svg { display: block; flex: none; width: calc(var(--w) * var(--u)); height: auto; overflow: visible; }
+        .fig__title { display: flex; align-items: baseline; margin: 0 0 8px; font-size: 22px; font-weight: 500; line-height: 1.1; }
+        .fig__title b { flex: none; min-width: 1.6em; color: var(--dot); font-weight: 500; }
+        .fig p { margin: 0 0 4px; }
+        .fig__where { color: rgba(68, 68, 68, .6); }
+        @media (max-width: 1024px) { :root { --u: .09vw; } .figs { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px) { body { padding: 24px 16px; } .figs { grid-template-columns: 1fr; } :root { --u: .18vw; } .fig { padding: 32px 20px 24px; } }
+
+        /* ЛИНИИ И ТОЧКИ — одни на все фигуры.
+           Единица рисунка у всех одинаковая (1 = 1px на экране 1920), поэтому толщина везде совпадает.
+           Пунктир — квадратики 3×3: стоят ровно в углах и на стыках, на стороне целое их число.
+           Шаг (около 6.85) подобран под длину стороны: stroke-dasharray у каждой фигуры. */
+        .ring, .dash { fill: none; stroke: url(#grad); stroke-width: 3; stroke-linejoin: miter; }
+        .ball { fill: var(--dot); }
+        /* маска, которая «прорисовывает» пунктир; квадратный конец закрывает угол, где линия начинается */
+        .draw { stroke: #fff; stroke-width: 6; stroke-linecap: square; stroke-linejoin: miter; }
+        .ring { stroke-linecap: square; }
+        .draw, .ring { stroke-dasharray: 1 2; stroke-dashoffset: 1.1; }
+
+        /* 1–7: круг прорисовывается, фигура проявляется, точки вырастают */
+        [data-kind="card"] .fig-in { opacity: 0; transform: scale(.86); transform-origin: 173px 173px; }
+        .ball { transform: scale(0); transform-box: fill-box; transform-origin: center; }
+        .is-on .ring { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s var(--ease); }
+        .is-on[data-kind="card"] .fig-in { opacity: 1; transform: none; transition: opacity 1.2s var(--ease) .4s, transform 1.2s var(--ease) .4s; }
+        .is-on .ball { transform: none; transition: transform .9s var(--ease) .8s; }
+        .is-on [data-ball="1"] .ball { transition-delay: .9s; }
+        .is-on [data-ball="2"] .ball { transition-delay: 1s; }
+
+        /* 8–9: пунктир прорисовывается маской, потом появляются точки */
+        .is-on .draw { stroke-dashoffset: 0; transition: stroke-dashoffset 2.2s var(--ease) .3s; }
+        .is-on .draw--b { transition-delay: .6s; }
+        .is-on[data-kind="line"] .ball { transition-delay: 1.8s; }
+    </style>
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="grad" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#02726e"/><stop offset="1" stop-color="#003c3a"/></linearGradient></defs></svg>
+    <main>
+        <h1>Анимации фигур</h1>
+        <p class="hint">График скорости у всех: cubic-bezier(.55, −.01, .19, 1). Нажмите на фигуру, чтобы проиграть её с самого начала.</p>
+        <div class="figs">
+            <article class="fig" id="f1" data-kind="card">
+                <button class="fig__play" type="button" aria-label="Проиграть фигуру 1 сначала">
+                    <svg data-ico="sq2" viewBox="0 0 346 346" style="--w: 346" fill="none">
+                        <path class="ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/>
+                        <g class="fig-in"><path class="dash" d="M121.438 118L228 118L228 228L118 228L118 118Z" stroke-dasharray="3 3.875" stroke-dashoffset="4.938"/></g>
+                        <g data-ball="0" transform="translate(228 118)"><circle class="ball" r="10"/></g>
+                        <g data-ball="1" transform="translate(118 228)"><circle class="ball" r="10"/></g>
+                    </svg>
+                </button>
+                <h2 class="fig__title"><b>1</b>Квадрат и две точки</h2>
+                <p class="fig__where">Стратегии → карточка Fixed Income Plus и первый экран её страницы</p>
+                <p class="fig__move">Точки в противоположных углах шагают по квадрату, на углах пауза.</p>
+            </article>
+            <article class="fig" id="f2" data-kind="card">
+                <button class="fig__play" type="button" aria-label="Проиграть фигуру 2 сначала">
+                    <svg data-ico="hex" viewBox="0 0 346 346" style="--w: 346" fill="none">
+                        <path class="ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/>
+                        <g class="fig-in"><g data-rot><path class="dash" d="M126.107 85.532L223.5 85.532L274 173L223.5 260.468L122.5 260.468L72 173L122.5 85.532Z" stroke-dasharray="3 4.214" stroke-dashoffset="5.107"/></g></g>
+                        <g data-ball="0" transform="translate(173 173)"><circle class="ball" r="10"/></g>
+                    </svg>
+                </button>
+                <h2 class="fig__title"><b>2</b>Шестиугольник</h2>
+                <p class="fig__where">Стратегии и Mutual Funds → карточки Value Equity и первые экраны их страниц</p>
+                <p class="fig__move">Шестиугольник поворачивается на 60° и замирает. Точка в центре стоит.</p>
+            </article>
+            <article class="fig" id="f3" data-kind="card">
+                <button class="fig__play" type="button" aria-label="Проиграть фигуру 3 сначала">
+                    <svg data-ico="sq3" viewBox="0 0 346 346" style="--w: 346" fill="none">
+                        <path class="ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/>
+                        <g class="fig-in"><path class="dash" d="M80.429 77L173 77L173 173L77 173L77 77ZM176.429 173L269 173L269 269L173 269L173 173Z" stroke-dasharray="3 3.857" stroke-dashoffset="4.929"/></g>
+                        <g data-ball="0" transform="translate(77 77)"><circle class="ball" r="10"/></g>
+                        <g data-ball="1" transform="translate(173 173)"><circle class="ball" r="10"/></g>
+                        <g data-ball="2" transform="translate(269 269)"><circle class="ball" r="10"/></g>
+                    </svg>
+                </button>
+                <h2 class="fig__title"><b>3</b>Две клетки и три точки</h2>
+                <p class="fig__where">Mutual Funds → карточка Tenge Fixed Income Fund и первый экран её страницы</p>
+                <p class="fig__move">Точки перебегают по сторонам клеток и меняются местами.</p>
+            </article>
+            <article class="fig" id="f4" data-kind="card">
+                <button class="fig__play" type="button" aria-label="Проиграть фигуру 4 сначала">
+                    <svg data-ico="orbit" viewBox="0 0 346 346" style="--w: 346" fill="none">
+                        <path class="ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/>
+                        <g data-rot><g data-ball="0" transform="translate(321.1 256.5)"><circle class="ball" r="16"/></g><g data-ball="1" transform="translate(33.1 76.4)"><circle class="ball" r="10"/></g></g>
+                    </svg>
+                </button>
+                <h2 class="fig__title"><b>4</b>Две точки на круге</h2>
+                <p class="fig__where">Прочие услуги → Структурирование инвестиционных фондов</p>
+                <p class="fig__move">Точки едут по большому кругу на четверть оборота, потом пауза.</p>
+            </article>
+            <article class="fig" id="f5" data-kind="card">
+                <button class="fig__play" type="button" aria-label="Проиграть фигуру 5 сначала">
+                    <svg data-ico="tax" viewBox="0 0 346 346" style="--w: 346" fill="none">
+                        <path class="ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/>
+                        <g class="fig-in"><path class="dash" d="M128.429 125L221 125L221 221L125 221L125 125Z" stroke-dasharray="3 3.857" stroke-dashoffset="4.929"/></g>
+                        <g data-ball="0" transform="translate(221 173)"><circle class="ball" r="10"/></g>
+                    </svg>
+                </button>
+                <h2 class="fig__title"><b>5</b>Квадрат и одна точка</h2>
+                <p class="fig__where">Прочие услуги → Налоговое сопровождение</p>
+                <p class="fig__move">Точка обходит квадрат от середины одной стороны до середины следующей.</p>
+            </article>
+            <article class="fig" id="f6" data-kind="card">
+                <button class="fig__play" type="button" aria-label="Проиграть фигуру 6 сначала">
+                    <svg data-ico="ovl" viewBox="0 0 346 346" style="--w: 346" fill="none">
+                        <path class="ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/>
+                        <g class="fig-in"><path class="dash" data-sq="0" d="M104.429 125L197 125L197 221L101 221L101 125Z" stroke-dasharray="3 3.857" stroke-dashoffset="4.929"/><path class="dash" data-sq="1" d="M152.429 125L245 125L245 221L149 221L149 125Z" stroke-dasharray="3 3.857" stroke-dashoffset="4.929"/></g>
+                        <g data-ball="0" transform="translate(173 173)"><circle class="ball" r="10"/></g>
+                    </svg>
+                </button>
+                <h2 class="fig__title"><b>6</b>Два квадрата внахлёст</h2>
+                <p class="fig__where">Private Equity Funds → QC Growth Private Equity Fund</p>
+                <p class="fig__move">Квадраты расходятся, сходятся в один и снова расходятся. Точка стоит.</p>
+            </article>
+            <article class="fig" id="f7" data-kind="card">
+                <button class="fig__play" type="button" aria-label="Проиграть фигуру 7 сначала">
+                    <svg data-ico="inner" viewBox="0 0 346 346" style="--w: 346" fill="none">
+                        <path class="ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/>
+                        <g class="fig-in"><g data-rot><circle class="dash" cx="173" cy="173" r="90.5" stroke-dasharray="3 3.769" stroke-dashoffset="1.5"/><g data-ball="1" transform="translate(239.341 234.556)"><circle class="ball" r="10"/></g><g data-ball="2" transform="translate(106.659 111.444)"><circle class="ball" r="10"/></g></g></g>
+                        <g data-ball="0" transform="translate(173 173)"><circle class="ball" r="10"/></g>
+                    </svg>
+                </button>
+                <h2 class="fig__title"><b>7</b>Внутренний круг</h2>
+                <p class="fig__where">Private Equity Funds → Quantum Capital Private Equity Fund</p>
+                <p class="fig__move">Пунктирный круг с точками поворачивается на четверть. Точка в центре стоит.</p>
+            </article>
+            <article class="fig" id="f8" data-kind="line">
+                <button class="fig__play" type="button" aria-label="Проиграть фигуру 8 сначала">
+                    <svg data-ico="eight" viewBox="0 0 392 392" style="--w: 392" fill="none">
+                        <defs><mask id="m8" maskUnits="userSpaceOnUse" x="-20" y="-20" width="440" height="440"><path class="draw draw--a" pathLength="1" d="M2 2L196 2L196 196L2 196Z"/><path class="draw draw--b" pathLength="1" d="M196 196L390 196L390 390L196 390Z"/></mask></defs>
+                        <g mask="url(#m8)"><path class="dash" d="M5.464 2L196 2L196 196L2 196L2 2ZM199.464 196L390 196L390 390L196 390L196 196Z" stroke-dasharray="3 3.929" stroke-dashoffset="4.964"/></g>
+                        <g data-ball="0" transform="translate(196 196)"><circle class="ball" r="10"/></g>
+                    </svg>
+                </button>
+                <h2 class="fig__title"><b>8</b>Два квадрата «восьмёркой»</h2>
+                <p class="fig__where">О нас → первый экран</p>
+                <p class="fig__move">Точка обходит оба квадрата «восьмёркой», на углах притормаживает.</p>
+            </article>
+            <article class="fig" id="f9" data-kind="line">
+                <button class="fig__play" type="button" aria-label="Проиграть фигуру 9 сначала">
+                    <svg data-ico="big" viewBox="0 0 320 326" style="--w: 320" fill="none">
+                        <defs><mask id="m9" maskUnits="userSpaceOnUse" x="-20" y="-20" width="440" height="440"><path class="draw" pathLength="1" d="M13 310L13 16L307 16L307 310Z"/></mask></defs>
+                        <g mask="url(#m9)"><path class="dash" d="M16.5 16L307 16L307 310L13 310L13 16Z" stroke-dasharray="3 4" stroke-dashoffset="5"/></g>
+                        <g data-ball="0" transform="translate(307 16)"><circle class="ball" r="10"/></g>
+                        <g data-ball="1" transform="translate(13 310)"><circle class="ball" r="10"/></g>
+                    </svg>
+                </button>
+                <h2 class="fig__title"><b>9</b>Большой квадрат</h2>
+                <p class="fig__where">Машинное обучение → первый экран</p>
+                <p class="fig__move">Две точки обходят квадрат по часовой стрелке, на углах пауза.</p>
+            </article>
+        </div>
+    </main>
+
+    <script>
+    (function () {
+        'use strict';
+        var d = document, w = window;
+        function $(s, c) { return (c || d).querySelector(s); }
+        function $$(s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); }
+        function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+        // график скорости, как cubic-bezier() в CSS
+        function bezier(x1, y1, x2, y2) {
+            function at(a, b, t) { var u = 1 - t; return 3 * u * u * t * a + 3 * u * t * t * b + t * t * t; }
+            return function (x) {
+                if (x <= 0) return 0;
+                if (x >= 1) return 1;
+                var lo = 0, hi = 1, t = x;
+                for (var i = 0; i < 24; i++) { if (at(x1, x2, t) < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+                return at(y1, y2, t);
+            };
+        }
+        var EASE = bezier(.55, -.01, .19, 1);
+
+        /* ---------- Движение шагами, move — ход, pause — пауза (мс) ---------- */
+    var C = 173;
+    function lerp(a, b, f) { return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
+    function perim(pts, s) {
+        var n = pts.length; s = ((s % n) + n) % n;
+        var i = Math.floor(s), f = s - i;
+        return lerp(pts[i], pts[(i + 1) % n], f);
+    }
+    function along(pts, f) {
+        var L = [], tot = 0, i;
+        for (i = 1; i < pts.length; i++) { var l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(l); tot += l; }
+        var dist = f * tot;
+        for (i = 0; i < L.length; i++) { if (dist <= L[i] || i === L.length - 1) return lerp(pts[i], pts[i + 1], L[i] ? clamp(dist / L[i], 0, 1) : 1); dist -= L[i]; }
+        return pts[pts.length - 1];
+    }
+    function put(g, p) { g.setAttribute('transform', 'translate(' + p[0].toFixed(2) + ' ' + p[1].toFixed(2) + ')'); }
+    function rot(g, a) { g.setAttribute('transform', 'rotate(' + a.toFixed(2) + ' ' + C + ' ' + C + ')'); }
+
+    var SQ2 = [[118, 118], [228, 118], [228, 228], [118, 228]];
+    var TAX = [[125, 125], [221, 125], [221, 221], [125, 221]];
+    // две клетки: из каждой точки свой путь; TL → BR → C → TL
+    var SQ3 = {
+        TL: { to: 'BR', path: [[77, 77], [173, 77], [173, 173], [269, 173], [269, 269]] },
+        BR: { to: 'C', path: [[269, 269], [173, 269], [173, 173]] },
+        C: { to: 'TL', path: [[173, 173], [77, 173], [77, 77]] }
+    };
+    var OVL = [[0, 0, 0, 0], [0, 24, 0, -24], [24, 24, -24, -24], [24, 0, -24, 0]]; // сдвиги кратны шагу пунктира: наложенные линии совпадают точка в точку
+
+    var EIGHT = [[196, 196], [196, 2], [2, 2], [2, 196], [196, 196], [390, 196], [390, 390], [196, 390]];
+    var BIG = [[13, 16], [307, 16], [307, 310], [13, 310]];
+
+    var TYPES = {
+        // 8: точка обходит два квадрата «восьмёркой»
+        eight: { delay: 3000, move: 1250, pause: 0, apply: function (o, k, e) { put(o.balls[0], perim(EIGHT, k + e)); } },
+        // 9: две точки обходят большой квадрат по часовой
+        big: { delay: 3000, move: 1530, pause: 720, apply: function (o, k, e) {
+            o.balls.forEach(function (b, i) { put(b, perim(BIG, (i ? 3 : 1) + k + e)); });
+        } },
+        // шестиугольник поворачивается на 60° (визуально — та же фигура, движение бесконечное)
+        hex: { move: 1500, pause: 1700, apply: function (o, k, e) { rot(o.rot, 60 * (k + e)); } },
+        // квадрат: два шарика обходят углы по часовой
+        sq2: { move: 1200, pause: 1300, apply: function (o, k, e) {
+            o.balls.forEach(function (b, i) { put(b, perim(SQ2, (i ? 3 : 1) + k + e)); });
+        } },
+        // две клетки: шарики перебегают по рёбрам, расстановка повторяется
+        sq3: { move: 1700, pause: 1200, apply: function (o, k, e) {
+            o.balls.forEach(function (b, i) {
+                var node = ['TL', 'C', 'BR'][i];
+                for (var j = 0; j < k % 3; j++) node = SQ3[node].to;
+                put(b, along(SQ3[node].path, e));
+            });
+        } },
+        // квадрат и шарик на ребре: шарик обходит квадрат по четверти
+        tax: { move: 1200, pause: 1300, apply: function (o, k, e) { put(o.balls[0], perim(TAX, 1.5 + k + e)); } },
+        // два шарика на большом круге поворачиваются вокруг центра
+        orbit: { move: 1700, pause: 1300, apply: function (o, k, e) { rot(o.rot, 90 * (k + e)); } },
+        // две клетки расходятся по вертикали, совмещаются и снова расходятся
+        ovl: { move: 1000, pause: 700, apply: function (o, k, e) {
+            var a = OVL[k % 4], b = OVL[(k + 1) % 4];
+            o.sq.forEach(function (s, i) {
+                put(s, [a[i * 2] + (b[i * 2] - a[i * 2]) * e, a[i * 2 + 1] + (b[i * 2 + 1] - a[i * 2 + 1]) * e]);
+            });
+        } },
+        // внутренний пунктирный круг с шариками вращается
+        inner: { move: 1600, pause: 1200, apply: function (o, k, e) { rot(o.rot, 90 * (k + e)); } }
+    };
+
+        var DELAY = 1800; // пока прорисовывается круг и появляются точки
+
+        /* ---------- Запуск: фигура каждый раз ставится заново, поэтому всё начинается с нуля ---------- */
+        var figs = $$('.fig').map(function (el) {
+            var box = $('.fig__play', el);
+            return { el: el, box: box, html: box.innerHTML, visible: false, on: false };
+        });
+
+        function play(f) {
+            f.el.classList.remove('is-on');
+            f.box.innerHTML = f.html;
+            f.on = true; f.time = 0;
+            var svg = $('svg', f.box);
+            f.step = TYPES[svg.getAttribute('data-ico')];
+            f.rot = $('[data-rot]', svg); f.balls = $$('[data-ball]', svg); f.sq = $$('[data-sq]', svg);
+            f.step.apply(f, 0, 0);
+            f.box.getBoundingClientRect(); // фиксируем начальный вид, чтобы переходы сработали
+            f.el.classList.add('is-on');
+        }
+
+        var last = 0;
+        (function tick(now) {
+            var dt = last ? Math.min(64, now - last) : 16; last = now;
+            figs.forEach(function (f) {
+                if (!f.on || !f.visible) return;
+                f.time += dt;
+                var t = f.time - (f.step.delay || DELAY);
+                if (t <= 0) return;
+                var cyc = f.step.move + f.step.pause, k = Math.floor(t / cyc), tc = t - k * cyc;
+                f.step.apply(f, k, tc < f.step.move ? EASE(tc / f.step.move) : 1);
+            });
+            requestAnimationFrame(tick);
+        })(performance.now());
+
+        var io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) {
+                var f = figs.filter(function (x) { return x.el === e.target; })[0];
+                f.visible = e.isIntersecting;
+                if (f.visible && !f.on) play(f);
+            });
+        }, { threshold: .15 });
+        figs.forEach(function (f) {
+            io.observe(f.el);
+            f.box.addEventListener('click', function () { play(f); });
+        });
+
+    })();
+    </script>
+</body>
+</html>

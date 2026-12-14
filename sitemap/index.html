@@ -11,6 +11,9 @@
     <!-- Превью ссылки в мессенджерах и соцсетях; на остальные страницы свои значения ставит build-pages.py,
          картинки рисует tools/make-previews.mjs -->
     <link rel="canonical" href="https://nadezhdabymoroz.github.io/qc/sitemap/">
+    <link rel="alternate" hreflang="ru" href="https://qc.kz/sitemap/">
+    <link rel="alternate" hreflang="en" href="https://qc.kz/en/sitemap/">
+    <link rel="alternate" hreflang="x-default" href="https://qc.kz/sitemap/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Quantum Capital">
     <meta property="og:locale" content="ru_RU">
@@ -66,15 +69,15 @@
     </style>
 
     <!-- Основные стили не блокируют первый кадр: прелоадер появляется сразу, а скрывается только после их загрузки -->
-    <link rel="stylesheet" href="/qc/assets/css/style.css?v=1797074659" media="print" onload="this.media='all';this.setAttribute('data-loaded','')" data-preload>
-    <noscript><link rel="stylesheet" href="/qc/assets/css/style.css?v=1797074659"></noscript>
+    <link rel="stylesheet" href="/qc/assets/css/style.css?v=1797251196" media="print" onload="this.media='all';this.setAttribute('data-loaded','')" data-preload>
+    <noscript><link rel="stylesheet" href="/qc/assets/css/style.css?v=1797251196"></noscript>
     <!-- страница по ссылке подгружается при наведении: переход без ожидания -->
     <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
     <script src="/qc/assets/js/vendor/lenis.min.js?v=1797002964" defer></script>
-    <script src="/qc/assets/js/main.js?v=1797070659" defer></script>
-    <script src="/qc/assets/js/sections.js?v=1797073310" defer></script>
-    <link rel="stylesheet" href="/qc/assets/css/pages/sitemap.css" media="print" onload="this.media='all';this.setAttribute('data-loaded','')" data-preload>
-    <noscript><link rel="stylesheet" href="/qc/assets/css/pages/sitemap.css"></noscript>
+    <script src="/qc/assets/js/main.js?v=1797246481" defer></script>
+    <script src="/qc/assets/js/sections.js?v=1797241394" defer></script>
+    <link rel="stylesheet" href="/qc/assets/css/pages/sitemap.css?v=1797074399" media="print" onload="this.media='all';this.setAttribute('data-loaded','')" data-preload>
+    <noscript><link rel="stylesheet" href="/qc/assets/css/pages/sitemap.css?v=1797074399"></noscript>
 </head>
 
 <body>
@@ -315,6 +318,7 @@
                     <ul class="dropdown__list">
                         <li><a class="dropdown__item" href="/qc/mutual-funds/"><span>Mutual Funds</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
                         <li><a class="dropdown__item" href="/qc/private-equity-funds/"><span>Private Equity Funds</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
+                        <li><a class="dropdown__item" href="/qc/strategies/"><span>Стратегии</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
                         <li><a class="dropdown__item" href="/qc/other-services/"><span>Прочие услуги</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
                     </ul>
                 </div>
@@ -328,8 +332,8 @@
             </nav>
 
             <ul class="header__langs">
-                <li><a href="https://qc.kz/en/" hreflang="en">en</a></li>
-                <li><a href="/qc/" class="is-active" aria-current="true">ru</a></li>
+                <li><a href="/qc/en/sitemap/" hreflang="en">en</a></li>
+                <li><a href="/qc/sitemap/" class="is-active" aria-current="true" hreflang="ru">ru</a></li>
             </ul>
 
             <button class="header__cta" type="button" data-open-contact>
@@ -358,7 +362,7 @@
         </nav>
         <div class="mobile-menu__foot container">
             <button class="mobile-menu__cta" type="button" data-open-contact>Связаться с нами</button>
-            <span class="mobile-menu__langs"><a href="https://qc.kz/en/">en</a> / <a href="/qc/" class="is-active">ru</a></span>
+            <span class="mobile-menu__langs"><a href="/qc/en/sitemap/" hreflang="en">en</a> / <a href="/qc/sitemap/" class="is-active" aria-current="true" hreflang="ru">ru</a></span>
         </div>
     </div>
 
@@ -596,6 +600,44 @@
                                     <span class="sm-card__url">qc.kz/<b>privacy-policy</b></span>
                                     <h3 class="sm-card__name">Политика конфиденциальности</h3>
                                     <p class="sm-card__txt">Политика Quantum Capital в отношении обработки персональных данных пользователей сайта</p>
+                                </a>
+                            </li>
+                    </ul>
+                </section>
+                <section class="sm-group" id="lab" style="scroll-margin-top: 130px">
+                    <span class="rule" data-reveal="rule"></span>
+                    <h2 class="sec-label" data-reveal="fade"><i></i>Тестовые страницы</h2>
+                    <ul class="sm-list">
+                            <li class="sm-card" data-reveal="card">
+                                <a href="/qc/lab/menu/">
+                                    <span class="sm-card__img"><img src="/qc/lab/menu/preview.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">lab/<b>menu</b></span>
+                                    <h3 class="sm-card__name">Меню «Услуги»</h3>
+                                    <p class="sm-card__txt">Три варианта выпадающего меню: как сейчас, фонды и стратегии, разделы услуг</p>
+                                </a>
+                            </li>
+                            <li class="sm-card" data-reveal="card">
+                                <a href="/qc/lab/team/">
+                                    <span class="sm-card__img"><img src="/qc/lab/team/preview.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">lab/<b>team</b></span>
+                                    <h3 class="sm-card__name">Галерея «Команда»</h3>
+                                    <p class="sm-card__txt">Варианты галереи сотрудников. Первый уже стоит на сайте</p>
+                                </a>
+                            </li>
+                            <li class="sm-card" data-reveal="card">
+                                <a href="/qc/lab/figures/">
+                                    <span class="sm-card__img"><img src="/qc/lab/figures/preview.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">lab/<b>figures</b></span>
+                                    <h3 class="sm-card__name">Анимации фигур</h3>
+                                    <p class="sm-card__txt">Варианты движения фигур на первых экранах</p>
+                                </a>
+                            </li>
+                            <li class="sm-card" data-reveal="card">
+                                <a href="/qc/lab/adv-bg/">
+                                    <span class="sm-card__img"><img src="/qc/lab/adv-bg/preview.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">lab/<b>adv-bg</b></span>
+                                    <h3 class="sm-card__name">Фон для 3D-логотипа</h3>
+                                    <p class="sm-card__txt">Пять вариантов фона в блоке «Преимущества»</p>
                                 </a>
                             </li>
                     </ul>
