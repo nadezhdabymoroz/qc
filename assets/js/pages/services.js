@@ -27,40 +27,6 @@
     }
 
     /* =====================================================
-       ДЛИННЫЕ ЗАГОЛОВКИ: разбивка на строки по факту вёрстки
-       (data-split), чтобы каждая строка выезжала из-под своей маски
-       ===================================================== */
-    (function splitLines() {
-        var els = $$('[data-split]');
-        if (!els.length) return;
-        function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-        function split(el) {
-            var text = el.getAttribute('data-text');
-            if (!text) { text = el.textContent.replace(/[ \t\r\n]+/g, ' ').trim(); el.setAttribute('data-text', text); }
-            el.innerHTML = '<span class="line"><span>' + text.split(' ').map(function (wd) { return '<span class="sv-w">' + esc(wd) + '</span>'; }).join(' ') + '</span></span>';
-            var lines = [], cur = [], top = null;
-            $$('.sv-w', el).forEach(function (s) {
-                var t = s.offsetTop;
-                if (top !== null && Math.abs(t - top) > 3) { lines.push(cur); cur = []; }
-                if (!cur.length) top = t;
-                cur.push(s.textContent);
-            });
-            if (cur.length) lines.push(cur);
-            el.innerHTML = lines.map(function (l) { return '<span class="line"><span>' + esc(l.join(' ')) + '</span></span>'; }).join('');
-        }
-        function all() { els.forEach(split); }
-        all();
-        if (d.fonts && d.fonts.ready) d.fonts.ready.then(all);
-        // после загрузки стилей страницы ширина колонки меняется
-        $$('link[data-preload]').forEach(function (l) { if (!l.hasAttribute('data-loaded')) l.addEventListener('load', function () { setTimeout(all, 0); }); });
-        var lastW = w.innerWidth, rt = 0;
-        w.addEventListener('resize', function () {
-            if (w.innerWidth === lastW) return; lastW = w.innerWidth;
-            clearTimeout(rt); rt = setTimeout(all, 150);
-        });
-    })();
-
-    /* =====================================================
        ПЕРВЫЙ ЭКРАН: облако точек → логотип QC
        После прелоадера точки за ~2.6 с слетаются в логотип над заголовком,
        часть остаётся редким облаком вокруг. Курсор мягко расталкивает точки.
@@ -73,20 +39,12 @@
     (function heroParticles() {
         var hero = $('#sv-hero'), cv = $('#sv-particles');
         if (!hero || !cv || !cv.getContext) return;
-        var ctx = cv.getContext('2d');
-        var W = 0, H = 0, parts = [], dust = [], logoCache = null;
+        // все точки рисует видеокарта одним вызовом — тот же способ и те же точки, что на главной (dotRenderer в sections.js)
+        var out = null, buf = null, waiting = false;
+        var W = 0, H = 0, parts = [], dust = [], box = null;
         var running = false, raf = 0, t0 = performance.now(), born = 0, built = false;
         var mouse = { x: -1e4, y: -1e4 }, mouseActive = false;
         var DUR = 2600; // сборка логотипа, мс
-
-        // плоская точка; цвета те же, что у частиц на главной (DOT_COLORS в sections.js)
-        function sprite(color) {
-            var c = d.createElement('canvas'), sz = Math.ceil(8 * DPR); c.width = c.height = sz;
-            var x = c.getContext('2d'), r = sz / 2;
-            x.fillStyle = color; x.beginPath(); x.arc(r, r, r, 0, 6.2832); x.fill();
-            return c;
-        }
-        var dots = [sprite('#077a74'), sprite('#0f958e')];
 
         function rand(a, b) { return a + Math.random() * (b - a); }
         function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; }
@@ -114,18 +72,18 @@
             W = r.width; H = r.height;
             if (!W || !H) return;
             cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-            logoCache = null;
             var mobile = W < 768;
             var k = Math.max(.75, Math.min(W, 2560) / 1920);
-            var L = logoBox(), sc = L.w / 71.6;
+            var L = box = logoBox(), sc = L.w / 71.6;
 
-            var off = d.createElement('canvas'); off.width = Math.ceil(W); off.height = Math.ceil(H);
-            var o = off.getContext('2d');
-            o.setTransform(sc, 0, 0, sc, L.x, L.y);
+            // контур логотипа растрируем только в его рамке, а не на весь экран
+            var off = d.createElement('canvas'); off.width = Math.ceil(L.w) + 1; off.height = Math.ceil(L.h) + 1;
+            var o = off.getContext('2d', { willReadFrequently: true });
+            o.setTransform(sc, 0, 0, sc, 0, 0);
             QC_LOGO_PATHS.forEach(function (p) { o.fill(new Path2D(p), 'evenodd'); });
             var data = o.getImageData(0, 0, off.width, off.height).data;
             function inside(x, y) {
-                var ix = x | 0, iy = y | 0;
+                var ix = (x - L.x) | 0, iy = (y - L.y) | 0;
                 return ix >= 0 && iy >= 0 && ix < off.width && iy < off.height && data[(iy * off.width + ix) * 4 + 3] > 128;
             }
             // плотность точек в логотипе — от площади, чтобы на любом экране он читался одинаково
@@ -162,6 +120,8 @@
                 dp.tx = null;
                 dust.push(dp);
             }
+            buf = new Float32Array((dust.length + parts.length) * 5); // сначала облако, поверх него логотип
+            set = false;
             built = true;
         }
 
@@ -177,26 +137,35 @@
             tmp.s = p.s * (p.zf + (1 - p.zf) * e);
             tmp.a = p.a0 + (p.a1 - p.a0) * e;
         }
-        function drawSet(set, t, g, live) {
-            var R = 120, R2 = R * R;
-            for (var i = 0; i < set.length; i++) {
-                var p = set[i]; pos(p, t, g);
-                var x = tmp.x, y = tmp.y;
-                if (live && (mouseActive || p.ox || p.oy)) {
-                    var fx = 0, fy = 0;
-                    if (mouseActive) {
-                        var mx = x - mouse.x, my = y - mouse.y, d2 = mx * mx + my * my;
-                        if (d2 < R2) { var dd = Math.sqrt(d2) || 1, f = (1 - dd / R) * 26; fx = mx / dd * f; fy = my / dd * f; }
-                    }
-                    p.ox += (fx - p.ox) * .12; p.oy += (fy - p.oy) * .12;
-                    if (Math.abs(p.ox) < .02 && Math.abs(p.oy) < .02) p.ox = p.oy = 0;
-                    x += p.ox; y += p.oy;
-                }
-                ctx.globalAlpha = tmp.a;
-                ctx.drawImage(dots[p.c], x - tmp.s / 2, y - tmp.s / 2, tmp.s, tmp.s);
+        var R = 120, R2 = R * R, PUSH = 26; // радиус и сила отталкивания от курсора
+        // сдвиг точки от курсора: true, пока точка не на своём месте
+        function push(p, x, y) {
+            if (!mouseActive && !p.ox && !p.oy) return false;
+            var fx = 0, fy = 0;
+            if (mouseActive) {
+                var mx = x - mouse.x, my = y - mouse.y, d2 = mx * mx + my * my;
+                if (d2 < R2) { var dd = Math.sqrt(d2) || 1, f = (1 - dd / R) * PUSH; fx = mx / dd * f; fy = my / dd * f; }
+                else if (!p.ox && !p.oy) return false;
+            }
+            p.ox += (fx - p.ox) * .12; p.oy += (fy - p.oy) * .12;
+            if (Math.abs(p.ox) < .02 && Math.abs(p.oy) < .02) p.ox = p.oy = 0;
+            return true;
+        }
+        function fill(list, at, t, g) {
+            for (var i = 0; i < list.length; i++, at += 5) {
+                var p = list[i]; pos(p, t, g);
+                push(p, tmp.x, tmp.y);
+                buf[at] = tmp.x + p.ox; buf[at + 1] = tmp.y + p.oy; buf[at + 2] = tmp.s; buf[at + 3] = tmp.a; buf[at + 4] = p.c;
             }
         }
-        function anyOffset() { for (var i = 0; i < parts.length; i++) if (parts[i].ox || parts[i].oy) return true; return false; }
+        // логотип собран: точки стоят на своих местах (tx, ty), в буфере меняются только сдвинутые курсором
+        var set = false;
+        function hold(at) {
+            for (var i = 0; i < parts.length; i++, at += 5) {
+                var p = parts[i];
+                if (push(p, p.tx, p.ty)) { buf[at] = p.tx + p.ox; buf[at + 1] = p.ty + p.oy; }
+            }
+        }
 
         function progress(now) {
             if (reduce) return 1;
@@ -208,36 +177,24 @@
             if (!running) return;
             if (!built) { raf = requestAnimationFrame(frame); return; }
             var t = (now - t0) / 1000, g = progress(now);
-            ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-            ctx.clearRect(0, 0, W, H);
-            drawSet(dust, t, g, true);
-            if (g >= 1 && !mouseActive && !anyOffset()) {
-                // логотип собран: рисуем его один раз в кэш, дальше копия + плавающее облако
-                if (!logoCache) {
-                    logoCache = d.createElement('canvas');
-                    logoCache.width = cv.width; logoCache.height = cv.height;
-                    var main = ctx; ctx = logoCache.getContext('2d');
-                    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-                    drawSet(parts, t, 1, false);
-                    ctx = main;
-                }
-                ctx.globalAlpha = 1;
-                ctx.setTransform(1, 0, 0, 1, 0, 0);
-                ctx.drawImage(logoCache, 0, 0);
-            } else {
-                if (g < 1) logoCache = null;
-                drawSet(parts, t, g, true);
-            }
-            ctx.globalAlpha = 1;
+            fill(dust, 0, t, g);
+            if (set && g >= 1) hold(dust.length * 5);
+            else { fill(parts, dust.length * 5, t, g); set = g >= 1; }
+            out.draw(buf, dust.length + parts.length, W, H);
             if (reduce && g >= 1) { running = false; return; } // без движения: один кадр
             raf = requestAnimationFrame(frame);
         }
         function start() {
             if (running) return;
             if (!built) build();
+            if (!w.QC_dotRenderer) { waiting = true; return; } // sections.js запускается в свободное время, может чуть позже
+            if (!out && !(out = w.QC_dotRenderer(cv, ['#077a74', '#0f958e']))) return;
             running = true; raf = requestAnimationFrame(frame);
         }
-        function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+        d.addEventListener('qc:dots', function () { if (waiting) { waiting = false; start(); } }, { once: true });
+        function stop() { running = waiting = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+        // пересборка очищает холст; без движения кадр рисуется один раз, поэтому рисуем его заново
+        function rebuild() { build(); if (reduce && !running) start(); }
 
         if (finePointer) {
             hero.addEventListener('pointermove', function (e) {
@@ -251,7 +208,9 @@
             var last = '';
             new ResizeObserver(function (e) {
                 var r = e[0].contentRect, key = Math.round(r.width) + 'x' + Math.round(r.height);
-                if (key !== last && r.width > 0) { last = key; if (built) build(); }
+                if (key === last || !r.width) return;
+                last = key;
+                if (built && key !== Math.round(W) + 'x' + Math.round(H)) rebuild();
             }).observe(cv);
         }
         // лёгкий параллакс: при прокрутке облако отстаёт от текста
@@ -262,15 +221,27 @@
                 requestAnimationFrame(function () {
                     ticking = false;
                     var y = w.scrollY || w.pageYOffset;
+                    mouseActive = false; mouse.x = mouse.y = -1e4;
                     if (y < H * 1.2) cv.style.transform = 'translate3d(0,' + (y * .28).toFixed(1) + 'px,0)';
                 });
             }, { passive: true });
         }
-        build();
-        whenVisible(hero, start, stop);
-        onReady(function () { born = performance.now() + 150; logoCache = null; });
-        // шрифты меняют высоту заголовка → логотип пересчитывается под его новое место
-        if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { if (built) build(); });
+        // пока открыт прелоадер, облака не видно: готовим его к моменту, когда прелоадер начинает уходить
+        var ready = false;
+        function prepare() {
+            if (ready) return;
+            ready = true;
+            build();
+            whenVisible(hero, start, stop);
+        }
+        d.addEventListener('qc:complete', prepare, { once: true });
+        onReady(function () { prepare(); born = performance.now() + 150; });
+        // шрифты меняют высоту заголовка → логотип пересчитывается, если его место сдвинулось
+        if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () {
+            if (!built) return;
+            var b = logoBox();
+            if (Math.abs(b.x - box.x) + Math.abs(b.y - box.y) + Math.abs(b.w - box.w) > 1) rebuild();
+        });
     })();
 
     /* =====================================================
@@ -284,12 +255,14 @@
         if (!view) return;
         var track = $('.sv-ml__track', view), slides = $$('.sv-ml__slide', view), imgs = slides.map(function (s) { return $('img', s); });
         var own = slides.length, loopW = 0; // сколько фото своих и длина одного ряда вместе с зазором
+        var inert = null; // пустой документ для копий фото, см. addRow()
         var x = 0, target = 0, vel = 0, raf = 0;
         var dragging = false, moved = false, sx = 0, sy = 0, startX = 0, lastX = 0, lastT = 0, locked = '';
 
         function addRow() {
             slides.slice(0, own).forEach(function (s) {
-                var c = s.cloneNode(true);
+                // копия в пустом документе: иначе браузер сразу качает её фото, не дожидаясь прокрутки
+                var c = (inert || (inert = d.implementation.createHTMLDocument(''))).importNode(s, true);
                 c.setAttribute('aria-hidden', 'true');
                 $('img', c).alt = '';
                 if (slides[0].classList.contains('is-in')) c.classList.add('is-in', 'is-done');

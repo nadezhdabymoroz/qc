@@ -4,7 +4,6 @@
      с подсветкой текущего, плавный переход к разделу
    — 404: цифры прокручиваются барабанами, панель слегка
      наклоняется за курсором
-   — заголовки с [data-split] режутся на строки по ширине экрана
    ========================================================= */
 (function () {
     'use strict';
@@ -14,37 +13,9 @@
     function $(s, c) { return (c || d).querySelector(s); }
     function $$(s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); }
     function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
-    function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
     function onReady(fn) {
         if (w.QC_READY || !d.getElementById('preloader')) fn();
         else d.addEventListener('qc:ready', fn, { once: true });
-    }
-
-    /* =====================================================
-       ЗАГОЛОВКИ ПО СТРОКАМ (как в blog.js)
-       ===================================================== */
-    var splitEls = $$('[data-split]');
-    splitEls.forEach(function (el) { el.setAttribute('data-text', el.textContent.replace(/[ \t\n\r]+/g, ' ').trim()); });
-    function splitLines(el) {
-        var words = el.getAttribute('data-text').split(' ');
-        el.innerHTML = words.map(function (x) { return '<span class="sw">' + esc(x) + '</span>'; }).join(' ');
-        var lines = [], top = null;
-        $$('.sw', el).forEach(function (s) {
-            var t = s.offsetTop;
-            if (top === null || Math.abs(t - top) > 3) { lines.push([]); top = t; }
-            lines[lines.length - 1].push(s.textContent);
-        });
-        el.innerHTML = lines.map(function (l) { return '<span class="line"><span>' + esc(l.join(' ')) + '</span></span>'; }).join('');
-    }
-    function splitAll() { splitEls.forEach(splitLines); }
-    if (splitEls.length) {
-        (d.fonts && d.fonts.ready ? d.fonts.ready : Promise.resolve()).then(splitAll);
-        var lastW = w.innerWidth, st = 0;
-        w.addEventListener('resize', function () {
-            if (w.innerWidth === lastW) return;
-            lastW = w.innerWidth;
-            clearTimeout(st); st = setTimeout(splitAll, 150);
-        });
     }
 
     /* =====================================================

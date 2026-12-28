@@ -58,17 +58,27 @@
        Картинка выше рамки на 12%: сдвиг ±6% высоты рамки.
        ===================================================== */
     $$('[data-ac-parallax]').forEach(function (img) {
-        if (reduce) return;
+        if (reduce || d.documentElement.classList.contains('is-touch')) return; // на телефоне и планшете фото стоит
         var box = img.closest('[data-ac-parallax-box]') || img.parentNode;
         var visible = false;
+        var hero = img.classList.contains('ac-hero__img');
         function upd() {
             if (!visible) return;
-            var r = box.getBoundingClientRect(), vh = w.innerHeight;
-            var p = clamp((r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2), -1, 1);
-            img.style.transform = 'translate3d(0,' + (p * r.height * .055).toFixed(1) + 'px,0)';
+            var r = box.getBoundingClientRect(), vh = w.innerHeight, y;
+            if (hero) {
+                // первый экран: картинка выше рамки на --par (0.3 высоты окна) и опускается на 0.3 от прокрутки,
+                // пока низ рамки идёт от края окна до верха; на телефоне --par = 0 и картинка стоит
+                var par = img.offsetHeight - box.offsetHeight;
+                y = clamp((vh - r.bottom) * .3, 0, par);
+            } else {
+                var p = clamp((r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2), -1, 1);
+                y = p * r.height * .055;
+            }
+            img.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
         }
         whenVisible(box, function () { visible = true; upd(); }, function () { visible = false; }, '80px 0px');
-        onScroll(upd); onResize(upd);
+        if (w.QC_LENIS) w.QC_LENIS.on('scroll', upd); else onScroll(upd); // в том же кадре, что и плавная прокрутка
+        onResize(upd);
     });
 
     /* =====================================================
@@ -87,13 +97,18 @@
                 list.classList.remove('is-back');
                 list.classList.add('is-switching');
                 busy = setTimeout(function () {
+                    var n = 0;
                     cards.forEach(function (c) {
                         var tags = (c.getAttribute('data-tags') || '').split(' ');
-                        c.classList.toggle('is-hidden', f !== 'all' && tags.indexOf(f) < 0);
+                        var off = f !== 'all' && tags.indexOf(f) < 0;
+                        c.classList.toggle('is-hidden', off);
+                        if (!off) c.style.setProperty('--n', n++); // карточки возвращаются по очереди, как в блоге
                     });
-                    list.classList.remove('is-switching');
+                    // сначала карточки, вернувшиеся из скрытых, получают исходное (прозрачное) состояние,
+                    // потом возврат идёт по правилу is-back — с лесенкой --n, а не с задержкой первого появления
                     void list.offsetWidth;
                     list.classList.add('is-back');
+                    list.classList.remove('is-switching');
                     busy = setTimeout(function () { list.classList.remove('is-back'); }, 950);
                 }, reduce ? 0 : 260);
             });
@@ -112,8 +127,10 @@
             photos = $$('.ac-exp__photo', root), texts = $$('.ac-exp__text', root), box = $('.ac-exp__texts', root);
         var n = photos.length, idx = 0;
         // копий столько, чтобы ряд закрывал экран и оставался запас с обеих сторон
+        // копии делаются в пустом документе: иначе браузер сразу качает их фото, хотя блок далеко внизу
+        var inert = d.implementation.createHTMLDocument('');
         for (var c = n; c < Math.max(9, n * 2); c++) {
-            photos.push(track.appendChild(photos[c % n].cloneNode(true)));
+            photos.push(track.appendChild(inert.importNode(photos[c % n], true)));
             photos[c].classList.remove('is-active');
         }
         var total = photos.length, back = Math.floor((total - 1) / 3); // сколько фото держим слева от активного
@@ -186,7 +203,6 @@
         go(0); fit();
         watchSize(root, fit);
         if (d.fonts && d.fonts.ready) d.fonts.ready.then(fit);
-        onceIn(view, function () { view.classList.add('is-in'); });
         // повторы грузим заранее, чтобы при листании не мелькала пустая рамка
         onceIn(view, function () { $$('img', track).forEach(function (im) { im.loading = 'eager'; }); }, '0px 0px 800px 0px');
     })();
@@ -201,6 +217,7 @@
         if (!sec) return;
         var dots = $$('.ac-skills__dot', sec), nums = $$('.ac-skills__num', sec), items = $$('.ac-skills__item', sec);
         var body = $('.ac-skills__body', sec), n = items.length, step = -1;
+        items.forEach(function (el, k) { el.style.setProperty('--k', k); }); // место текста под своей цифрой (телефон)
 
         // шаг между точками и размер цифры — по макету, но не выше доступной высоты
         function layout() {
@@ -272,6 +289,7 @@
         }
         function frame(now) {
             raf = 0;
+            if (el.classList.contains('is-3d')) { running = false; return; } // рисует 3D-модель (ac-globe-3d.js)
             draw(now);
             if (running) raf = requestAnimationFrame(frame);
         }

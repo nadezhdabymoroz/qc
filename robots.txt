@@ -1,0 +1,11 @@
+# Quantum Capital — https://qc.moroz-case.com
+# Это файл для боевого домена. В копию для показа (qc.moroz-case.com) tools/deploy/make-deploy.mjs
+# кладёт другой robots.txt и закрывает все страницы от индексации.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /storage/
+Disallow: /sitemap/
+Disallow: /en/sitemap/
+
+Sitemap: https://qc.moroz-case.com/sitemap.xml

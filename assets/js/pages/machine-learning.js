@@ -30,10 +30,11 @@
         if (reduce) return;
         el.textContent = fmt(0);
         onceIn(el, function () {
-            var t0 = performance.now(), dur = 1200;
+            var t0 = performance.now(), dur = 720, node = el.firstChild, was = '';
             (function tick(t) {
                 var p = clamp((t - t0) / dur, 0, 1), e = 1 - Math.pow(2, -10 * p);
-                el.textContent = fmt(p === 1 ? to : to * e);
+                var s = fmt(p === 1 ? to : to * e);
+                if (s !== was) { was = s; node.data = s; }
                 if (p < 1) requestAnimationFrame(tick);
             })(t0);
         });
@@ -44,11 +45,11 @@
         var fig = $('#ml-chart');
         if (!fig) return;
         var plot = $('.ml-chart__plot', fig), svg = $('.ml-chart__bars', fig);
-        var curve = fig.getAttribute('data-curve').split(',').map(function (v) { return +v / 1000; });
+        var curve = [1], num = w.QC_CHARTS.num; // доли высоты столбиков, по порядку строк таблицы
         var NS = 'http://www.w3.org/2000/svg';
         var path, Wd = 0, Ht = 0, xs = [], hs = [], grown = reduce ? 1 : 0, started = false;
 
-        // высота столбика в точке u ∈ [0..1] — линейная интерполяция по точкам с qc.kz
+        // высота столбика в точке u ∈ [0..1] — линейная интерполяция по строкам таблицы
         function at(u) {
             var f = u * (curve.length - 1), i = Math.floor(f), t = f - i;
             return i >= curve.length - 1 ? curve[curve.length - 1] : curve[i] + (curve[i + 1] - curve[i]) * t;
@@ -98,13 +99,49 @@
                 if (grown < 1) requestAnimationFrame(tick);
             })(t0);
         }
-        if ('ResizeObserver' in w) {
-            var last = '';
-            new ResizeObserver(function (e) {
-                var r = e[0].contentRect, key = Math.round(r.width) + 'x' + Math.round(r.height);
-                if (key !== last && r.width > 0) { last = key; build(); }
-            }).observe(plot);
-        } else { w.addEventListener('resize', build); build(); }
-        onceIn(plot, grow, '0px 0px -18% 0px');
+        /* Таблица assets/data/machine-learning.csv: высота линий и число маркера в той строке, где он стоит.
+           Высота маркера считается по его числу: шкала SCALE подобрана по макету (у телефона она своя),
+           число выше шкалы сдвигает её верх, поэтому маркер не выходит за рисунок. */
+        var MARKS = [['.ml-mark--qc', 2], ['.ml-mark--sp', 3]], SCALE = { '--h': [64.7, 147.7], '--h-sm': [112.7, 145.9] };
+        function fill(data) {
+            var rows = data.rows.filter(function (r) { return num(r[1]) != null; });
+            curve = rows.map(function (r) { return num(r[1]) / 100; });
+            if (curve.length < 2) throw new Error('в таблице меньше двух строк');
+            var top = 0, said = [];
+            var marks = MARKS.map(function (m) {
+                var i = rows.findIndex(function (r) { return num(r[m[1]]) != null; });
+                var v = i < 0 ? null : num(rows[i][m[1]]);
+                if (v != null) top = Math.max(top, v);
+                return { node: $(m[0], fig), i: i, v: v, name: data.head[m[1]] };
+            });
+            marks.forEach(function (m) {
+                m.node.hidden = m.v == null;
+                if (m.v == null) return;
+                m.node.style.setProperty('--x', (m.i / (rows.length - 1) * 100).toFixed(2) + '%');
+                for (var k in SCALE) {
+                    var lo = SCALE[k][0], hi = Math.max(SCALE[k][1], lo + (top - lo) / .97);
+                    m.node.style.setProperty(k, (clamp((m.v - lo) / (hi - lo), .08, 1) * 100).toFixed(1) + '%');
+                }
+                $('.ml-mark__tag', m.node).textContent = m.v.toFixed(2);
+                said.push(m.name + ' ' + m.v.toFixed(2));
+            });
+            plot.setAttribute('aria-label', plot.getAttribute('aria-label') + ': ' + said.join(', '));
+            var years = $$('.ml-chart__years span', fig), ends = [rows[0][0], rows[rows.length - 1][0]];
+            years.forEach(function (s, k) { if (ends[k]) s.textContent = s.textContent.replace(/\d{4}/, ends[k]); });
+        }
+        function start() {
+            if ('ResizeObserver' in w) {
+                var last = '';
+                new ResizeObserver(function (e) {
+                    var r = e[0].contentRect, key = Math.round(r.width) + 'x' + Math.round(r.height);
+                    if (key !== last && r.width > 0) { last = key; build(); }
+                }).observe(plot);
+            } else { w.addEventListener('resize', build); build(); }
+            onceIn(plot, grow, '0px 0px -18% 0px');
+        }
+        w.QC_CHARTS.load(fig.getAttribute('data-src')).then(function (data) { fill(data); start(); }).catch(function (e) {
+            fig.hidden = true; // таблицы нет или она испорчена: пустой график не показываем
+            if (w.console) console.error('График не построен: ' + e.message);
+        });
     })();
 })();

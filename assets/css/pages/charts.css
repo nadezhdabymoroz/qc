@@ -1,0 +1,145 @@
+/* =========================================================
+   ГРАФИКИ СТАТЕЙ (рисует assets/js/pages/charts.js по таблицам assets/data/*.csv)
+   Размеры: >1366 и ≤1366 — в vw, ≤1024 — в px, как у статей (blog.css).
+   ========================================================= */
+.qc-chart {
+    --fs: .83vw;
+    --gut: 2.6vw;      /* место под числа слева */
+    --up: #c2453d;     /* выше нуля у заливки: индекс переоценён */
+    --axis: rgba(68, 68, 68, .6);
+    position: relative;
+    margin: 1.25vw 0;
+    padding: 1.25vw 1.25vw 1.04vw;
+    border-radius: .42vw;
+    background: #fff;
+    font-size: var(--fs);
+    line-height: 1.2;
+    color: #444;
+}
+.qc-chart[hidden] { display: none; }
+.qc-chart__title { font-size: 1.25vw; line-height: 1.1; letter-spacing: -.03em; }
+.qc-chart__sub { margin-top: .42vw; color: var(--axis); }
+.qc-chart__panel { margin-top: 1.67vw; }
+.qc-chart__panel-name { display: block; }
+
+/* ---------- Подписи рядов ---------- */
+.qc-chart__legend { display: flex; flex-wrap: wrap; gap: .42vw 1.25vw; margin-bottom: 1.04vw; }
+.qc-chart__legend li { display: flex; align-items: center; gap: .5em; color: rgba(68, 68, 68, .88); }
+.qc-chart__legend li[data-kind]::before, .qc-chart__legend li[data-key]::before, .qc-key { content: ""; flex: none; width: 1.25em; height: 2px; border-radius: 1px; background: var(--dot); }
+.qc-chart__legend li[data-kind="soft"]::before, .qc-key--soft { background: rgba(68, 68, 68, .4); }
+.qc-chart__legend li[data-kind="band"]::before, .qc-key--band { height: 0; border-top: 1.5px dashed rgba(68, 68, 68, .7); background: none; border-radius: 0; }
+.qc-chart__legend li[data-kind="area"]::before, .qc-chart__legend li[data-key="up"]::before, .qc-key--up, .qc-key--down { width: .75em; height: .75em; border-radius: 2px; }
+.qc-chart__legend li[data-key="up"]::before, .qc-key--up { background: var(--up); }
+
+/* ---------- Поле графика ---------- */
+.qc-chart__plot { position: relative; height: var(--plot, 15.6vw); margin-left: var(--gut); outline-offset: 6px; touch-action: pan-y; }
+.qc-chart__plot:focus-visible { outline: 2px solid var(--c-green); border-radius: 2px; }
+.qc-chart__panel:last-of-type .qc-chart__plot { margin-bottom: 2em; }
+.qc-chart__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.qc-chart__axis { position: absolute; inset: 0; pointer-events: none; }
+.qc-chart__grid { position: absolute; left: 0; right: 0; height: 1px; background: rgba(68, 68, 68, .1); }
+.qc-chart__grid--zero { background: rgba(68, 68, 68, .35); }
+.qc-chart__tick { position: absolute; right: 100%; top: 0; margin-right: .75em; transform: translateY(-50%); color: var(--axis); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.qc-chart__year { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(68, 68, 68, .07); }
+.qc-chart__year span { position: absolute; left: 0; top: 100%; margin-top: .6em; transform: translateX(-50%); color: var(--axis); }
+
+.qc-line { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.qc-line--line { stroke: var(--dot); stroke-width: 1.75; }
+.qc-line--soft { stroke: rgba(68, 68, 68, .34); stroke-width: 1; }
+.qc-line--band { stroke: rgba(68, 68, 68, .7); stroke-width: 1.25; stroke-dasharray: 5 4; stroke-linecap: butt; }
+.qc-area { opacity: .85; }
+.qc-area--up { fill: var(--up); }
+.qc-area--down { fill: var(--dot); }
+
+/* ---------- Подсказка ---------- */
+.qc-chart__cross { position: absolute; left: -.5px; top: 0; bottom: 0; width: 1px; background: #444; opacity: 0; pointer-events: none; }
+.qc-chart__dot { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; background: var(--grad); visibility: hidden; pointer-events: none; }
+.qc-chart.is-hover .qc-chart__cross { opacity: .5; }
+.qc-chart.is-hover .qc-chart__dot { visibility: visible; }
+.qc-chart__tip {
+    position: absolute;
+    z-index: 3;
+    left: 0; top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .4em;
+    padding: .75em .9em;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, .14);
+    white-space: nowrap;
+    visibility: hidden;
+    pointer-events: none;
+}
+.qc-chart.is-hover .qc-chart__tip { visibility: visible; }
+.qc-chart__tip-date { color: var(--axis); }
+.qc-chart__tip-row { display: flex; align-items: center; gap: .5em; }
+.qc-chart__tip-val { min-width: 2.6em; font-weight: 500; }
+.qc-chart__tip-name { color: rgba(68, 68, 68, .8); }
+
+/* ---------- Столбики ---------- */
+.qc-chart[data-chart="bars"] { --plot: 20.8vw; }
+.qc-chart[data-chart="bars"] .qc-chart__plot { margin: 2.6vw 0 3em; }
+.qc-chart__zero { position: absolute; left: 0; right: 0; top: var(--zero); height: 1px; background: rgba(68, 68, 68, .35); }
+.qc-bar { position: absolute; top: 0; bottom: 0; transition: opacity .3s ease; }
+.qc-bar__mark {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - var(--zero));
+    width: min(24px, 46%);
+    height: var(--h);
+    border-radius: 4px 4px 0 0;
+    background: var(--grad);
+    transform: translateX(-50%);
+    transform-origin: center bottom;
+}
+.qc-bar--down .qc-bar__mark { bottom: auto; top: var(--zero); border-radius: 0 0 4px 4px; background: rgba(68, 68, 68, .42); transform-origin: center top; }
+.qc-bar__val { position: absolute; left: 50%; bottom: calc(100% - var(--zero) + var(--h) + .5em); transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.qc-bar--down .qc-bar__val { bottom: auto; top: calc(var(--zero) + var(--h) + .5em); }
+.qc-bar__name { position: absolute; left: 50%; top: 100%; margin-top: 1.6em; transform: translateX(-50%); color: var(--axis); }
+@media (hover: hover) {
+    .qc-chart__plot:hover .qc-bar:not(:hover) { opacity: .45; }
+}
+
+/* ---------- Появление: линии открываются слева направо, столбики растут от нуля ---------- */
+.js .qc-chart[data-chart="lines"] .qc-chart__svg { clip-path: inset(-10px 100% -10px 0); }
+.js .qc-chart[data-chart="lines"].is-in .qc-chart__svg { clip-path: inset(-10px -10px -10px 0); transition: clip-path 2s var(--ease-io); }
+.js .qc-bar__mark { transform: translateX(-50%) scaleY(0); }
+.js .qc-bar__val { opacity: 0; }
+.js .is-in .qc-bar__mark { transform: translateX(-50%); transition: transform 1s var(--ease-expo) calc(var(--i) * .05s); }
+.js .is-in .qc-bar__val { opacity: 1; transition: opacity .5s ease calc(var(--i) * .05s + .5s); }
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 1366px) {
+    .qc-chart { --fs: 1.17vw; --gut: 3.66vw; margin: 1.76vw 0; padding: 1.76vw 1.76vw 1.46vw; border-radius: .59vw; }
+    .qc-chart__title { font-size: 1.76vw; }
+    .qc-chart__sub { margin-top: .59vw; }
+    .qc-chart__panel { margin-top: 2.34vw; }
+    .qc-chart__legend { gap: .59vw 1.76vw; margin-bottom: 1.46vw; }
+    .qc-chart__plot { height: var(--plot-m, 19vw); }
+    .qc-chart[data-chart="bars"] { --plot-m: 26vw; }
+    .qc-chart[data-chart="bars"] .qc-chart__plot { margin-top: 3.66vw; }
+}
+@media (max-width: 1024px) {
+    .qc-chart { --fs: 14px; --gut: 42px; margin: 16px 0; padding: 20px 20px 16px; border-radius: 8px; }
+    .qc-chart__title { font-size: 20px; }
+    .qc-chart__sub { margin-top: 6px; }
+    .qc-chart__panel { margin-top: 28px; }
+    .qc-chart__legend { gap: 8px 20px; margin-bottom: 16px; }
+    .qc-chart__plot { height: var(--plot-s, 220px); }
+    .qc-chart[data-chart="bars"] { --plot-s: 320px; }
+    .qc-chart[data-chart="bars"] .qc-chart__plot { margin-top: 40px; }
+}
+@media (max-width: 600px) {
+    .qc-chart { --fs: 12px; --gut: 34px; padding: 16px 12px 12px; border-radius: 4px; }
+    .qc-chart__title { font-size: 18px; }
+    .qc-chart__legend { gap: 6px 14px; margin-bottom: 14px; }
+    .qc-chart__tick { margin-right: 6px; }
+    .qc-chart[data-chart="bars"] { --plot-s: 280px; }
+    .qc-bar__val, .qc-bar__name { font-size: 10px; letter-spacing: -.02em; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .js .qc-chart[data-chart="lines"] .qc-chart__svg { clip-path: none; }
+    .js .qc-bar__mark { transform: translateX(-50%) !important; }
+    .js .qc-bar__val { opacity: 1; }
+}

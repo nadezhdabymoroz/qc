@@ -47,10 +47,11 @@
         var to = +el.getAttribute('data-to');
         if (reduce) { el.textContent = fmt(el, to); return; }
         setTimeout(function () {
-            var t0 = performance.now();
+            var t0 = performance.now(), was = null, node = el.childNodes.length === 1 && el.firstChild.nodeType === 3 ? el.firstChild : null;
             (function tick(t) {
                 var p = clamp((t - t0) / dur, 0, 1), e = 1 - Math.pow(1 - p, 4);
-                el.textContent = fmt(el, p === 1 ? to : to * e);
+                var s = fmt(el, p === 1 ? to : to * e);
+                if (s !== was) { was = s; if (node) node.data = s; else el.textContent = s; }
                 if (p < 1) requestAnimationFrame(tick);
             })(t0);
         }, delay || 0);
@@ -60,10 +61,27 @@
        ЦИФРЫ В РАМКЕ
        ===================================================== */
     once([$('.pr-stats')], function (el) { el.classList.add('is-on'); }, { rootMargin: '0px' });
-    once($$('.pr-stat'), function (el) {
+    // несколько блоков на экране сразу (ряд карточек, цифры) — по очереди, сверху вниз
+    function inTurn(step, fn) {
+        var n = 0, reset = 0;
+        return function (el) {
+            var k = n++;
+            if (!reset) reset = setTimeout(function () { n = 0; reset = 0; }, 0);
+            if (k) setTimeout(fn, k * step, el); else fn(el);
+        };
+    }
+    function statOn(el, at) {
+        if (el.classList.contains('is-on')) return;
+        if (at) el.style.setProperty('--d', at + 'ms');
         el.classList.add('is-on');
-        count($('[data-to]', el), 1200, 100);
-    }, { rootMargin: '0px 0px -18% 0px' });
+        count($('[data-to]', el), 720, 100 + (at || 0));
+    }
+    // цифры стоят в общей лесенке появления (data-reveal="slot", см. sections.js):
+    // после заголовка и текста над ними, раньше меморандума под ними
+    $$('.pr-stat').forEach(function (el) {
+        if (reduce || !('IntersectionObserver' in w)) { statOn(el, 0); return; }
+        el.addEventListener('qc:reveal', function (e) { statOn(el, e.detail.at); }, { once: true });
+    });
 
     /* =====================================================
        РЕЗУЛЬТАТИВНОСТЬ: дуги строятся по реальному размеру графика
@@ -74,7 +92,7 @@
         if (!box) return;
         var plot = $('.pr-chart__plot', box), svg = $('.pr-chart__svg', box);
         var dots = $$('.pr-chart__dot', box), items = $$('.pr-chart__item', box);
-        // высоты дуг — доли высоты графика (макет: 339, 557, 243, 166 из 566)
+        // высоты дуг — доли высоты графика (макет: 339, 557, 243, 166 из 566); из таблицы приходят свои
         var FR = [.599, .984, .429, .293];
         // форма дуги из макета (нормирована 0..1): почти вертикальный взлёт, мягкая вершина
         var A = [[0, 1], [-.002, .679], [.092, 0], [.5, 0], [.927, 0], [1.002, .646], [1, 1]];
@@ -121,20 +139,31 @@
         if ('ResizeObserver' in w) new ResizeObserver(function () { build(); }).observe(plot);
         else w.addEventListener('resize', build);
         build();
-        once([box], function () {
+        // таблица assets/data/<имя>.csv: значение и высота дуги для каждого показателя по порядку
+        function fill(data) {
+            items.forEach(function (it, k) {
+                var r = data.rows[k] || [], v = w.QC_CHARTS.num(r[1]), h = w.QC_CHARTS.num(r[2]);
+                if (v != null) $('[data-to]', it).setAttribute('data-to', v);
+                if (h != null) FR[k] = clamp(h, 0, 100) / 100;
+            });
+            built = '';
+            build();
+        }
+        // таблица не загрузилась: остаются числа, записанные в странице при сборке
+        w.QC_CHARTS.load(box.getAttribute('data-src')).then(fill, function () {}).then(function () { once([box], function () {
             build();
             box.classList.add('is-on');
-            items.forEach(function (it, k) { count($('[data-to]', it), 900, desk.matches ? k * 800 + 350 : k * 120); });
-        }, { rootMargin: '0px 0px -25% 0px' });
+            items.forEach(function (it, k) { count($('[data-to]', it), 540, desk.matches ? k * 800 + 350 : k * 120); });
+        }, { rootMargin: '0px 0px -25% 0px' }); });
     })();
 
     /* =====================================================
        ИНСТРУМЕНТЫ: полоса доли растёт, процент считается
        ===================================================== */
-    once($$('.pr-tool'), function (el) {
+    once($$('.pr-tool'), inTurn(90, function (el) { // шаг как у карточек (card, 90 мс)
         el.classList.add('is-on');
-        count($('.pr-tool__pct', el), 1100, 150);
-    }, { rootMargin: '0px 0px -15% 0px' });
+        count($('.pr-tool__pct', el), 660, 150);
+    }), { rootMargin: '0px 0px -15% 0px' });
 
     /* =====================================================
        ПОДХОД К ИНВЕСТИРОВАНИЮ

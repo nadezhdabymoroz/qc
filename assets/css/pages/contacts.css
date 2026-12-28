@@ -62,7 +62,6 @@
 .ct-row { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 1.25vw 0; }
 .ct-row__rule { position: absolute; left: 0; right: 0; top: 0; }
 .ct-row__label { margin: 0; align-self: start; }
-.ct-row__label i { transition: transform .6s var(--ease-expo); }
 .ct-items { margin-left: .57vw; }
 .ct-item { position: relative; }
 .ct-item + .ct-item { margin-top: 1.25vw; padding-top: 1.25vw; }
@@ -82,7 +81,7 @@
 .js .ct-item + .ct-item.is-in::before { transform: scaleX(1); transition: transform 1.4s var(--ease-io) calc(var(--i, 0) * 60ms); }
 
 .ct-link { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .83vw; padding-right: 4.5vw; }
-.ct-link__sub { font-size: .83vw; line-height: 1.2; color: rgba(68, 68, 68, .88); }
+.ct-link__sub { font-size: var(--fs-small); line-height: 1.2; color: rgba(68, 68, 68, .88); }
 .ct-link__val { font-size: 1.67vw; line-height: 1; letter-spacing: -.04em; color: #444; }
 /* круг с галочкой справа: выезжает при наведении */
 .ct-link__go {
@@ -92,7 +91,7 @@
     display: flex;
     align-items: center;
     gap: .63vw;
-    font-size: .83vw;
+    font-size: var(--fs-small);
     color: var(--c-green);
     pointer-events: none;
 }
@@ -118,7 +117,6 @@
     .ct-link { --sway-delay: .5s; }
     .ct-link:hover .ct-link__dot { opacity: 1; transform: none; transition: opacity .35s ease, transform var(--fill-in); }
     .ct-link:hover .ct-link__hint { opacity: 1; transform: none; transition-delay: .05s; }
-    .ct-row:hover .ct-row__label i { transform: scale(1.5); }
 }
 .ct-link:focus-visible { outline-offset: 6px; }
 
@@ -189,7 +187,7 @@
     .ct-items { margin-left: .73vw; }
     .ct-item + .ct-item { margin-top: 1.76vw; padding-top: 1.76vw; }
     .ct-link { gap: 1.17vw; padding-right: 6vw; }
-    .ct-link__sub, .ct-link__go { font-size: 1.17vw; }
+    .ct-link__sub, .ct-link__go { font-size: var(--fs-small); }
     .ct-link__val { font-size: 2.34vw; }
     .ct-link__dot { width: 3.2vw; height: 3.2vw; }
     .ct-link__dot svg { width: 1.55vw; height: 1.55vw; }
@@ -204,6 +202,8 @@
     .cthero .container { padding-top: 140px; }
     .cthero .crumbs { margin-bottom: 20px; }
     .cthero__title { line-height: .9; }
+    /* как на исходном сайте: первая строка серая, вторая зелёная */
+    .cthero__title .line:first-child > span { background: none; -webkit-text-fill-color: currentColor; }
     .ct-list { margin-top: 40px; }
     .ct-row { grid-template-columns: 39% 1fr; padding: 24px 0; }
     .ct-items { margin-left: 0; }
@@ -218,7 +218,8 @@
 
     .ctcta__media { width: min(550px, 100%); margin-top: 64px; border-radius: 8px; }
     .ctcta__sub { margin-top: 32px; }
-    .ctcta__mail { margin-top: 18px; font-size: 48px; letter-spacing: -.05em; }
+    .ctcta__mail { margin-top: 18px; font-size: 48px; letter-spacing: -.03em; }
+    .ctcta__mail::after { transform: none; }
 }
 
 @media (max-width: 600px) {
@@ -237,7 +238,7 @@
 
     .ctcta__media { width: auto; align-self: stretch; margin: 32px calc(-1 * var(--gutter)) 0; aspect-ratio: 320 / 219; border-radius: 0; }
     .ctcta__sub { margin-top: 24px; }
-    .ctcta__mail { margin-top: 16px; font-size: 20px; line-height: 1; letter-spacing: -.04em; }
+    .ctcta__mail { margin-top: 16px; font-size: 32px; line-height: 1; letter-spacing: -.03em; }
     .ctcta__mail::after { height: 1px; }
 }
 

@@ -18,7 +18,7 @@
     letter-spacing: -.03em;
     color: #444;
 }
-.js [data-reveal="lines"].is-in .line:nth-child(4) > span { transition-delay: .24s; }
+.js [data-reveal="lines"].is-in .line:nth-child(4) > span { transition-delay: calc(var(--d, 0s) + .24s); }
 
 .lg__grid {
     display: grid;
@@ -69,13 +69,13 @@
 .lg-sec a:hover { color: var(--c-green-dark); }
 
 /* ---------- Оглавление справа (закреплено) ---------- */
-.lg-toc { position: sticky; top: calc(var(--header-h) + 1.04vw); }
+.lg-toc { position: sticky; top: calc(var(--head-off) + 1.04vw); transition: top var(--head-move); }
 .lg-toc__label {
     display: flex;
     align-items: center;
     gap: .42vw;
     margin-bottom: 1.04vw;
-    font-size: .83vw;
+    font-size: var(--fs-small);
     color: rgba(68, 68, 68, .46);
 }
 .lg-toc__label::before { content: ""; }
@@ -83,21 +83,13 @@
 .lg-toc__list a {
     position: relative;
     display: block;
-    font-size: .83vw;
+    font-size: var(--fs-small);
     line-height: 1.2;
     color: rgba(68, 68, 68, .32);
-    transition: color .4s ease, transform .6s var(--ease-expo);
+    transition: color .4s ease;
 }
-/* точка у текущего раздела */
-.lg-toc__list a::before {
-    content: "";
-    position: absolute;
-    left: -.94vw;
-    top: calc(.6em - var(--marker) / 2);
-    transform: scale(0);
-}
-.lg-toc__list a.is-active { color: #444; transform: translate3d(.94vw, 0, 0); }
-.lg-toc__list a.is-active::before { transform: scale(1); }
+/* текущий раздел — как в оглавлении статей блога: меняется только цвет, пункт стоит на месте */
+.lg-toc__list a.is-active { color: #444; }
 @media (hover: hover) { .lg-toc__list a:not(.is-active):hover { color: rgba(68, 68, 68, .7); } }
 
 /* ---------- Полоса прогресса чтения (вставляет legal.js) ---------- */
@@ -176,11 +168,9 @@
     .lg-sec__body > * + *, .lg-sec--intro > * + * { margin-top: .59vw; }
     .lg-sub, .lg-list { padding-left: 2.34vw; }
     .lg-list li { padding-left: 1.46vw; }
-    .lg-toc__label { gap: .59vw; margin-bottom: 1.46vw; font-size: 1.17vw; }
+    .lg-toc__label { gap: .59vw; margin-bottom: 1.46vw; font-size: var(--fs-small); }
     .lg-toc__list { gap: .88vw; }
-    .lg-toc__list a { font-size: 1.17vw; }
-    .lg-toc__list a::before { left: -1.32vw; }
-    .lg-toc__list a.is-active { transform: translate3d(1.32vw, 0, 0); }
+    .lg-toc__list a { font-size: var(--fs-small); }
 
     .nf__panel { width: 43.48vw; padding: 5.86vw 3.51vw; }
     .nf__title { font-size: 8.78vw; }
@@ -196,7 +186,7 @@
     .lg__body { padding-top: 16px; }
     .lg-sec { max-width: 720px; }
     .lg-sec + .lg-sec { margin-top: 40px; }
-    .lg-sec__title { margin-bottom: 24px; font-size: 32px; line-height: .9; letter-spacing: -.05em; }
+    .lg-sec__title { margin-bottom: 24px; font-size: 32px; line-height: .9; letter-spacing: -.03em; }
     .lg-sec__body > * + *, .lg-sec--intro > * + * { margin-top: 8px; }
     .lg-sub, .lg-list { padding-left: 20px; }
     .lg-list li { padding-left: 18px; }
@@ -218,7 +208,7 @@
     /* как в макете 320: белая полоса во всю ширину, заголовок в одну строку */
     .nf { padding: var(--header-h) 0; }
     .nf__panel { width: 100%; padding: 72px var(--gutter); }
-    .nf__title { font-size: 40px; }
+    .nf__title { font-size: var(--h1); }
     .nf__title .line { display: inline-block; vertical-align: top; }
     .nf__text { margin-top: 32px; }
     .nf__btn { margin-top: 16px; }

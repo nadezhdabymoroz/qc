@@ -10,33 +10,39 @@
 
     <!-- Превью ссылки в мессенджерах и соцсетях; на остальные страницы свои значения ставит build-pages.py,
          картинки рисует tools/make-previews.mjs -->
-    <link rel="canonical" href="https://nadezhdabymoroz.github.io/qc/sitemap/">
-    <link rel="alternate" hreflang="ru" href="https://qc.kz/sitemap/">
-    <link rel="alternate" hreflang="en" href="https://qc.kz/en/sitemap/">
-    <link rel="alternate" hreflang="x-default" href="https://qc.kz/sitemap/">
+    <link rel="canonical" href="https://qc.moroz-case.com/sitemap/">
+    <link rel="alternate" hreflang="ru" href="https://qc.moroz-case.com/sitemap/">
+    <link rel="alternate" hreflang="en" href="https://qc.moroz-case.com/en/sitemap/">
+    <link rel="alternate" hreflang="x-default" href="https://qc.moroz-case.com/sitemap/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Quantum Capital">
     <meta property="og:locale" content="ru_RU">
-    <meta property="og:url" content="https://nadezhdabymoroz.github.io/qc/sitemap/">
+    <meta property="og:url" content="https://qc.moroz-case.com/sitemap/">
     <meta property="og:title" content="Карта сайта">
     <meta property="og:description" content="Все страницы сайта Quantum Capital: стратегии, фонды, услуги, академия, блог и контакты">
-    <meta property="og:image" content="https://nadezhdabymoroz.github.io/qc/assets/img/preview/home.jpg">
+    <meta property="og:image" content="https://qc.moroz-case.com/assets/img/preview/home.jpg?v=1798298582">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" href="https://qc.kz/wp-content/themes/quantum/img/logo.ico" type="image/x-icon">
+    <!-- Данные о компании для поисковиков и ИИ-ассистентов (schema.org) -->
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FinancialService","@id":"https://qc.moroz-case.com/#org","name":"Quantum Capital","url":"https://qc.moroz-case.com/","image":"https://qc.moroz-case.com/assets/img/preview/home.jpg","email":"info@qc.example","telephone":"+77000000000","address":[{"@type":"PostalAddress","streetAddress":"Lazurny Ave 12/4, office 305","addressLocality":"Astana","addressCountry":"KZ"},{"@type":"PostalAddress","streetAddress":"Oblachnaya St 5/3, floor 4, office 17","addressLocality":"Almaty","addressCountry":"KZ"}]},{"@type":"WebSite","@id":"https://qc.moroz-case.com/#site","url":"https://qc.moroz-case.com/","name":"Quantum Capital","inLanguage":["ru","en"],"publisher":{"@id":"https://qc.moroz-case.com/#org"}}]}</script>
+    <link rel="icon" href="/qc/assets/img/favicon.ico" type="image/x-icon">
 
-    <!-- Шрифт: подключается неблокирующе, прелоадер от него не зависит -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap" media="print" onload="this.media='all'">
+    <!-- Шрифт со своего сервера (описание — в начале style.css): латиницу и кириллицу качаем сразу,
+         не дожидаясь стилей. Текст не ждёт шрифт (font-display: swap), прелоадер от него не зависит -->
+    <link rel="preload" as="font" type="font/woff2" href="/qc/assets/fonts/inter-tight-latin.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="/qc/assets/fonts/inter-tight-cyrillic.woff2" crossorigin>
 
     <script>
         /* Ставится до первой отрисовки: включает стартовые состояния анимаций.
            is-repeat — сайт в этой вкладке уже открывали: прелоадера нет, страница проявляется */
         (function (h) {
             h.className = h.className.replace('no-js', 'js is-loading');
+            // телефон или планшет: фото стоят на месте, без параллакса (iPad называет себя Mac)
+            try { if (matchMedia('(hover: none), (pointer: coarse)').matches || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) h.classList.add('is-touch'); } catch (e) {}
             try { if (sessionStorage.getItem('qc-preloader') === '1') h.classList.add('is-repeat'); } catch (e) {}
+            // все стили страницы пришли (их onload вызывает QC_css) — страницу можно рисовать под прелоадером
+            window.QC_css = function () { if (!document.querySelector('link[data-preload][media=print]')) h.classList.add('is-css'); };
         })(document.documentElement);
     </script>
 
@@ -46,11 +52,21 @@
         .no-js .preloader,.is-done .preloader,.is-repeat .preloader{display:none}
         /* переход между страницами: прежняя гаснет (is-away ставит main.js), новая проявляется */
         html{background:#f4f4f4}
-        .is-repeat body{opacity:0}
-        .is-repeat.is-ready body{opacity:1;transition:opacity .6s cubic-bezier(.4,0,.2,1)}
+        /* гаснет и проявляется накладка цвета фона, а не сама страница: от прозрачности на body
+           фото и видео перерисовывались в конце перехода и моргали */
+        .is-repeat body::before,.is-away body::before{content:"";position:fixed;inset:0;z-index:9990;background:#f4f4f4;pointer-events:none}
+        .is-repeat.is-ready body::before{opacity:0;visibility:hidden;transition:opacity .6s cubic-bezier(.4,0,.2,1),visibility 0s .6s}
         /* форма и меню скрыты ещё до загрузки style.css: иначе после неё они на глазах «закрываются» при каждом переходе */
         .modal,.mobile-menu,.dropdown{visibility:hidden}
-        html.is-away body{opacity:0!important;pointer-events:none;transition:opacity .35s cubic-bezier(.4,0,.2,1)!important}
+        /* пока не пришёл style.css, страница под прелоадером скрыта: иначе она перестраивается из «голой» разметки
+           и браузер считает это сдвигом всей страницы (CLS). is-css ставит onload у style.css ниже — страница
+           рисуется под шторками уже со стилями, как и раньше. display:none — браузер не тратит время на раскладку
+           «голой» страницы, которую всё равно никто не видит, и не качает раньше времени картинки с loading=lazy */
+        .js:not(.is-css) body{visibility:hidden}.js:not(.is-css) .preloader{visibility:visible}
+        .js:not(.is-css) body>:not(.preloader){display:none}
+        html.is-away body{pointer-events:none}
+        html.is-away body::before{opacity:1!important;visibility:visible!important;animation:qc-away .35s cubic-bezier(.4,0,.2,1);transition:none!important}
+        @keyframes qc-away{from{opacity:0}}
         .preloader__curtains{position:absolute;inset:0;display:flex;margin:0;padding:0;list-style:none}
         .preloader__curtain{flex:1 1 20%;height:100%;background:#f4f4f4;margin-right:-1px;transform:translate3d(0,0,0);transition:transform .95s cubic-bezier(.77,0,.18,1)}
         .preloader__curtain:nth-child(5){transition-delay:0s}
@@ -65,19 +81,22 @@
         .preloader__counter{position:absolute;left:2.08vw;bottom:1.56vw;display:flex;margin:0;font:400 9.375vw/.9 "Inter Tight",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#02726e 0,#003c3a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-right:.03em}
         .preloader__stage{transition:opacity .45s ease}
         .preloader__stage.is-out{opacity:0}
-        @media (max-width:767px){.preloader__counter{left:12px;bottom:16px;font-size:24vw}}
+        /* размеры и отступы счётчика — по ступеням исходного сайта; точки под те же ступени — в resize() ниже */
+        @media (max-width:1366px){.preloader__counter{left:2.93vw;bottom:2.34vw;font-size:8.78vw;letter-spacing:-.03em}}
+        @media (max-width:1024px){.preloader__counter{left:20px;bottom:32px;font-size:10.42vw}}
+        @media (max-width:479px){.preloader__counter{left:12px;bottom:120px;font-size:18.75vw}}
     </style>
 
     <!-- Основные стили не блокируют первый кадр: прелоадер появляется сразу, а скрывается только после их загрузки -->
-    <link rel="stylesheet" href="/qc/assets/css/style.css?v=1797251196" media="print" onload="this.media='all';this.setAttribute('data-loaded','')" data-preload>
-    <noscript><link rel="stylesheet" href="/qc/assets/css/style.css?v=1797251196"></noscript>
+    <link rel="stylesheet" href="/qc/assets/css/style.css?v=1798298785" media="print" onload="this.media='all';this.setAttribute('data-loaded','');QC_css()" data-preload>
+    <noscript><link rel="stylesheet" href="/qc/assets/css/style.css?v=1798298785"></noscript>
     <!-- страница по ссылке подгружается при наведении: переход без ожидания -->
     <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
     <script src="/qc/assets/js/vendor/lenis.min.js?v=1797002964" defer></script>
-    <script src="/qc/assets/js/main.js?v=1797246481" defer></script>
-    <script src="/qc/assets/js/sections.js?v=1797241394" defer></script>
-    <link rel="stylesheet" href="/qc/assets/css/pages/sitemap.css?v=1797074399" media="print" onload="this.media='all';this.setAttribute('data-loaded','')" data-preload>
-    <noscript><link rel="stylesheet" href="/qc/assets/css/pages/sitemap.css?v=1797074399"></noscript>
+    <script src="/qc/assets/js/main.js?v=1798298634" defer></script>
+    <script src="/qc/assets/js/sections.js?v=1798298634" defer></script>
+    <link rel="stylesheet" href="/qc/assets/css/pages/sitemap.css?v=1798298785" media="print" onload="this.media='all';this.setAttribute('data-loaded','');QC_css()" data-preload>
+    <noscript><link rel="stylesheet" href="/qc/assets/css/pages/sitemap.css?v=1798298785"></noscript>
 </head>
 
 <body>
@@ -138,6 +157,63 @@
             if (timeout) setTimeout(finish, timeout);
             return finish;
         }
+        /* ---------- Прогрев видеокарты ----------
+           Для каждого вида рисования (маска, размытие, скруглённое фото, градиентная линия) видеокарта при первой
+           встрече готовит отдельную программу, до 100 мс каждая. Чтобы это не случалось рывком во время прокрутки,
+           пока страница закрыта, рисуем невидимые образцы того, что на ней есть. Готовые программы браузер хранит
+           сам, поэтому каждый вид нужен один раз за визит. Вызывается в конце <body>, когда разметка уже прочитана.
+           Новый вид рисования на сайте — добавить сюда строку: признак на странице и образец. */
+        w.QC_warm = function () {
+            var fin = warmDone; warmDone = null;
+            if (!fin) return;
+            var was = '', now1 = [], html1 = '', G = 'linear-gradient(180deg,#02726e,#003c3a)';
+            try { was = sessionStorage.getItem('qc-warm') || ''; } catch (e) {}
+            var SRC = '<img alt="" width="90" height="70" src="data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAwBACdASpAAEAAPzmYvli+vacjqhZpc9AnCWkAAB71QFDt+i+O26g9dgAA/tjuYjtefb57VWOHeJKbFYJH+rjAAAA=" style="';
+            var LINE = '<path d="M9 9C60 2 80 90 150 60S200 20 190 110" fill="none" ';
+            var GRAD = '<defs><linearGradient id="warm-g" x2="0" y2="120" gradientUnits="userSpaceOnUse"><stop stop-color="#02726e"/><stop offset="1" stop-color="#003c3a"/></linearGradient></defs>';
+            function clip(inner, css) { return '<span style="display:inline-block;overflow:hidden;width:90px;height:70px;' + (css || '') + '">' + inner + '</span>'; }
+            function blur() { // размытие в движении у счётчиков (motionBlur в sections.js)
+                return [1, 2, 3.5, 5].map(function (s, i) {
+                    return '<svg width="0" height="0" style="position:absolute"><filter id="warm-b' + i + '" x="-5%" y="-25%" width="110%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 ' + s + '"/></filter></svg>' +
+                        '<b style="display:inline-block;font-weight:400;font-size:' + (i % 2 ? 108 : 180) + 'px;line-height:.9;padding-right:.05em;margin-right:-.05em;background:' + G + ';-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:url(#warm-b' + i + ')">5</b>';
+                }).join('');
+            }
+            [
+                ['text', 'main', function () { return '<svg width="30" height="30"><circle cx="15" cy="15" r="9.3"/><path d="M2 3L9 20L20 6" fill="none" stroke="#444"/></svg>' + clip('Аа', 'border-radius:14px'); }],
+                ['photo', 'main img', function () { return SRC + 'border-radius:12px">' + clip(SRC + 'transform:scale(1.07)">'); }],
+                ['news', '.news__img', function () { return clip(SRC + 'transform:scale(1.07)">', 'border-radius:14px') + clip(SRC + 'border-radius:14px;transform:translate(6.4px,5.3px)">', 'border-radius:14px'); }],
+                ['gray', '.team__photo, .ac-exp__photo', function () { return SRC + 'border-radius:12px;filter:grayscale(.4)">' + clip(SRC + 'transform:scale(1.07) translate(.3px,.4px);filter:grayscale(.35)">', 'border-radius:14px;transform:scale(.97)'); }],
+                ['form', 'main form', function () { return '<svg width="200" height="120" style="border-radius:14px;overflow:hidden">' + LINE + 'stroke="#02726e" stroke-width="1.6"/></svg>' +
+                    clip('<i style="display:block;width:80px;height:50px;border:1px solid #444;border-radius:10px;background:#f4f4f4">Аа</i>', 'border-radius:10px'); }],
+                ['line', '.fig, .ac-globe', function () { return '<svg width="200" height="120">' + GRAD + LINE + 'stroke="url(#warm-g)" stroke-width="2.4" stroke-dasharray="3 9"/></svg>'; }],
+                ['mask', '.pr-chart', function () { return '<svg width="219.4" height="139.3" viewBox="0 0 219 139" style="position:absolute;left:.4px;top:.3px">' + GRAD + '<mask id="warm-m" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="120">' + LINE + 'stroke="#fff" stroke-width="8"/></mask>' +
+                    '<g mask="url(#warm-m)">' + LINE + 'stroke="url(#warm-g)" stroke-width="2"/><path d="M180 100L190 110L200 100" fill="none" stroke="#003c3a"/></g></svg>'; }],
+                ['bars', '.ml-chart', function () { return '<svg width="200" height="120">' + GRAD + LINE + 'stroke="url(#warm-g)" stroke-opacity=".5"/></svg>'; }],
+                ['bar', '.ml-chart', function () { return '<svg width="20" height="140">' + GRAD + '<path d="M9.5 130V9" fill="none" stroke="url(#warm-g)" stroke-opacity=".5" shape-rendering="crispEdges"/></svg>'; }],
+                ['soft', '.partners', function () { return '<span style="display:inline-block;width:200px;height:140px;background:radial-gradient(#fff,#ddd)"></span>' + clip('<i style="display:block;width:70px;height:50px;background:#02726e;transform:translate(.4px,.3px)"></i>', 'border-radius:14px'); }],
+                ['blur', '.stat__num', blur]
+            ].forEach(function (x) {
+                if (was.indexOf(x[0] + ';') >= 0 || !d.querySelector(x[1])) return;
+                var k = now1.push(x[0]) - 1; // каждый образец — отдельный слой, как на странице
+                html1 += '<div style="position:absolute;left:' + (k % 3) * 500 + 'px;top:' + (k / 3 | 0) * 230 + 'px;width:480px;height:220px;will-change:transform">' + x[2]() + '</div>';
+            });
+            if (!now1.length || reduce) { fin(); return; }
+            var box = d.createElement('div');
+            box.setAttribute('aria-hidden', 'true');
+            box.style.cssText = 'position:fixed;inset:0;overflow:hidden;opacity:.004;z-index:10001;pointer-events:none;font:400 20px/1.2 Arial,sans-serif;color:#444';
+            box.innerHTML = html1;
+            html.appendChild(box); // не в <body>: при переходе между страницами он прозрачный и не рисуется
+            var left = 3;
+            (function wait() { // следующие кадры придут, когда видеокарта всё подготовит
+                if (left--) { w.requestAnimationFrame(wait); return; }
+                box.parentNode && box.parentNode.removeChild(box);
+                try { sessionStorage.setItem('qc-warm', was + now1.join(';') + ';'); } catch (e) {}
+                fin();
+            })();
+        };
+
+        var begin = function () {}; // запуск анимации прелоадера
+        var warmTask = task(1, 1500, 'warm'), warmDone = function () { warmTask(); begin(); };
         var domDone = task(2, 0, 'dom');
         function onReady() {
             domDone();
@@ -170,6 +246,7 @@
         }
         // страница открыта: запускаем её анимации
         function open() {
+            html.classList.add('is-css'); // на случай, если какой-то файл стилей не загрузился
             html.classList.remove('is-loading');
             html.classList.add('is-ready');
             w.QC_READY = true;
@@ -219,17 +296,24 @@
             size = r.width;
             cv.width = Math.round(r.width * DPR);
             cv.height = Math.round(r.height * DPR);
-            // шаг сетки как в видео: ~37px на 1920, не мельче 18px на телефонах
-            step = Math.max(18, Math.min(44, w.innerWidth * .019));
+            // шаг сетки: на компьютере как в видео, ~37px на 1920. На ноутбуке, планшете и телефоне — как на исходном сайте:
+            // там сторона анимации 51,24, 70 и 100% ширины экрана, а шаг точек — .062 этой стороны
+            var vw = w.innerWidth;
+            step = vw > 1366 ? Math.min(44, vw * .019) : vw * (vw > 1024 ? .5124 : vw > 479 ? .7 : 1) * .062;
         }
         resize();
-        w.addEventListener('resize', resize);
+        // размеры читаем в кадре, когда раскладка уже посчитана: прямо в событии resize это заставило бы
+        // браузер считать всю страницу внеочередной длинной задачей
+        var onResize = function () { w.requestAnimationFrame(resize); };
+        w.addEventListener('resize', onResize);
 
 
-        // плоская точка, как у всех частиц сайта
+        // точка с тем же градиентом сверху вниз, что у текста и кнопок (--grad)
         function drawDot(cx, cy, r) {
             if (r < .3) return;
-            ctx.fillStyle = '#077a74';
+            var g = ctx.createLinearGradient(0, cy - r, 0, cy + r);
+            g.addColorStop(0, '#02726e'); g.addColorStop(1, '#003c3a');
+            ctx.fillStyle = g;
             ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.2832); ctx.fill();
         }
 
@@ -293,14 +377,22 @@
             // перестройка слоёв в этот момент не попадает на движение
             setTimeout(function () {
                 finished = true;
-                w.removeEventListener('resize', resize);
+                w.removeEventListener('resize', onResize);
                 html.classList.add('is-done');
                 root.parentNode && root.parentNode.removeChild(root);
             }, reduce ? 400 : 2500);
         }
 
         renderNumber(0);
-        w.requestAnimationFrame(frame);
+        // точки и проценты стартуют, когда видеокарта готова: пауза приходится на «0», а не на середину движения
+        var begun = false;
+        begin = function () {
+            if (begun) return;
+            begun = true;
+            t0 = last = now();
+            w.requestAnimationFrame(frame);
+        };
+        setTimeout(begin, 1500); // страница читается слишком долго — не ждём
     })();
     </script>
 
@@ -314,12 +406,25 @@
                     <span class="link-roll" data-text="Услуги">Услуги</span>
                     <svg class="header__chevron" width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M24 12L16.7071 19.2929C16.3166 19.6834 15.6834 19.6834 15.2929 19.2929L8 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 </button>
+                <!-- Карточки разделов услуг -->
                 <div class="dropdown" id="services-menu">
-                    <ul class="dropdown__list">
-                        <li><a class="dropdown__item" href="/qc/mutual-funds/"><span>Mutual Funds</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
-                        <li><a class="dropdown__item" href="/qc/private-equity-funds/"><span>Private Equity Funds</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
-                        <li><a class="dropdown__item" href="/qc/strategies/"><span>Стратегии</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
-                        <li><a class="dropdown__item" href="/qc/other-services/"><span>Прочие услуги</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
+                    <ul class="dropdown__grid">
+                        <li><a class="dropdown__card" href="/qc/mutual-funds/" data-ico="hex">
+                            <span class="dropdown__name">Mutual Funds</span><svg class="dropdown__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
+                            <svg class="dropdown__ico" viewBox="-8 -8 362 362" fill="none" aria-hidden="true"><path class="dd-ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/><g class="dd-fig"><g data-rot><path class="dd-dash" pathLength="600" d="M122.5 85.532H223.5L274 173L223.5 260.468H122.5L72 173Z"/></g></g><g data-ball="0" transform="translate(173 173)"><circle class="dd-ball" r="17"/></g></svg>
+                        </a></li>
+                        <li><a class="dropdown__card" href="/qc/private-equity-funds/" data-ico="sq3">
+                            <span class="dropdown__name">Private Equity Funds</span><svg class="dropdown__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
+                            <svg class="dropdown__ico" viewBox="-8 -8 362 362" fill="none" aria-hidden="true"><path class="dd-ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/><g class="dd-fig"><path class="dd-dash" pathLength="800" d="M77 77H173V173H77ZM173 173H269V269H173Z"/></g><g data-ball="0" transform="translate(77 77)"><circle class="dd-ball" r="17"/></g><g data-ball="1" transform="translate(173 173)"><circle class="dd-ball" r="17"/></g><g data-ball="2" transform="translate(269 269)"><circle class="dd-ball" r="17"/></g></svg>
+                        </a></li>
+                        <li><a class="dropdown__card" href="/qc/strategies/" data-ico="sq2">
+                            <span class="dropdown__name">Стратегии</span><svg class="dropdown__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
+                            <svg class="dropdown__ico" viewBox="-8 -8 362 362" fill="none" aria-hidden="true"><path class="dd-ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/><g class="dd-fig"><path class="dd-dash" pathLength="440" d="M118 118H228V228H118Z"/></g><g data-ball="0" transform="translate(228 118)"><circle class="dd-ball" r="17"/></g><g data-ball="1" transform="translate(118 228)"><circle class="dd-ball" r="17"/></g></svg>
+                        </a></li>
+                        <li><a class="dropdown__card" href="/qc/other-services/" data-ico="orbit">
+                            <span class="dropdown__name">Прочие услуги</span><svg class="dropdown__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
+                            <svg class="dropdown__ico" viewBox="-8 -8 362 362" fill="none" aria-hidden="true"><path class="dd-ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/><g data-rot><g data-ball="0" transform="translate(317.2 263.1)"><circle class="dd-ball" r="24"/></g><g data-ball="1" transform="translate(28.8 82.9)"><circle class="dd-ball" r="12"/></g></g></svg>
+                        </a></li>
                     </ul>
                 </div>
             </div>
@@ -351,18 +456,29 @@
     <!-- Мобильное меню -->
     <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
         <nav class="mobile-menu__nav container" aria-label="Мобильное меню">
-            <a href="/qc/about-us/">О нас</a>
-            <a href="/qc/mutual-funds/">Mutual Funds</a>
-            <a href="/qc/private-equity-funds/">Private Equity Funds</a>
-            <a href="/qc/strategies/">Стратегии</a>
-            <a href="/qc/other-services/">Прочие услуги</a>
-            <a href="/qc/blog/">Блог</a>
-            <a href="/qc/academy/">Академия</a>
-            <a href="/qc/contacts/">Контакты</a>
+            <a class="mobile-menu__link" href="/qc/about-us/">О нас</a>
+            <a class="mobile-menu__link" href="/qc/blog/">Блог</a>
+            <!-- «Услуги» раскрываются: на телефоне список, на планшете карточки (стрелки и фигуры берёт из шапки main.js) -->
+            <div class="mobile-menu__group">
+                <button class="mobile-menu__link mobile-menu__more" type="button" aria-expanded="false" aria-controls="mobile-services">
+                    <span>Услуги</span>
+                    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M24 12L16.7071 19.2929C16.3166 19.6834 15.6834 19.6834 15.2929 19.2929L8 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </button>
+                <div class="mobile-menu__sub" id="mobile-services">
+                    <ul class="mobile-menu__cards">
+                        <li><a class="mobile-menu__card" href="/qc/mutual-funds/"><span>Mutual Funds</span></a></li>
+                        <li><a class="mobile-menu__card" href="/qc/private-equity-funds/"><span>Private Equity Funds</span></a></li>
+                        <li><a class="mobile-menu__card" href="/qc/strategies/"><span>Стратегии</span></a></li>
+                        <li><a class="mobile-menu__card" href="/qc/other-services/"><span>Прочие услуги</span></a></li>
+                    </ul>
+                </div>
+            </div>
+            <a class="mobile-menu__link" href="/qc/academy/">Академия</a>
+            <a class="mobile-menu__link" href="/qc/contacts/">Контакты</a>
         </nav>
         <div class="mobile-menu__foot container">
-            <button class="mobile-menu__cta" type="button" data-open-contact>Связаться с нами</button>
-            <span class="mobile-menu__langs"><a href="/qc/en/sitemap/" hreflang="en">en</a> / <a href="/qc/sitemap/" class="is-active" aria-current="true" hreflang="ru">ru</a></span>
+            <span class="mobile-menu__langs"><a href="/qc/en/sitemap/" hreflang="en">en</a><a href="/qc/sitemap/" class="is-active" aria-current="true" hreflang="ru">ru</a></span>
+            <button class="mobile-menu__cta" type="button" data-open-contact><span>Связаться с нами</span><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
         </div>
     </div>
 
@@ -384,24 +500,24 @@
                     <ul class="sm-list">
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/home.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url"><b>qc.kz</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/home.jpg?v=1798298582" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url"><b>qc.moroz-case.com</b></span>
                                     <h3 class="sm-card__name">Главная</h3>
                                     <p class="sm-card__txt">Quantum Capital: профессиональное управление активами инвесторов</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/about-us/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/about-us.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/<b>about-us</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/about-us.jpg?v=1798298582" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/<b>about-us</b></span>
                                     <h3 class="sm-card__name">О компании</h3>
                                     <p class="sm-card__txt">Quantum Capital: инвестиционная экспертиза в управлении капиталом, команда, вакансии и контакты</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/team/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/team.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/<b>team</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/team.jpg?v=1798298587" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/<b>team</b></span>
                                     <h3 class="sm-card__name">Команда и карьера</h3>
                                     <p class="sm-card__txt">Команда Quantum Capital: высококвалифицированные специалисты в управлении капиталом, вакансии и обратная связь</p>
                                 </a>
@@ -414,24 +530,24 @@
                     <ul class="sm-list">
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/strategies/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/strategies.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/<b>strategies</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/strategies.jpg?v=1798298586" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/<b>strategies</b></span>
                                     <h3 class="sm-card__name">Стратегии</h3>
                                     <p class="sm-card__txt">Инвестиционные стратегии Quantum Capital: QC Fixed Income Plus и Value Equity. Ожидаемая доходность, сумма и срок инвестирования, машинное обучение в аналитике, ответы на частые вопросы</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/strategies/fixed-income-plus/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/strategies-fixed-income-plus.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/strategies/<b>fixed-income-plus</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/strategies-fixed-income-plus.jpg?v=1798298587" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/strategies/<b>fixed-income-plus</b></span>
                                     <h3 class="sm-card__name">Fixed Income Plus</h3>
                                     <p class="sm-card__txt">Стратегия Fixed Income Plus: стабильный прирост капитала на рынке долларовых облигаций с риском, сравнимым с индексным фондом HYG. Доходность, меморандум инвестора, инструменты и подход</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/strategies/value-equity/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/strategies-value-equity.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/strategies/<b>value-equity</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/strategies-value-equity.jpg?v=1798298587" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/strategies/<b>value-equity</b></span>
                                     <h3 class="sm-card__name">Value Equity</h3>
                                     <p class="sm-card__txt">Стратегия Value Equity: долгосрочное опережение рынка американских акций (бенчмарк — SPY). Доходность, меморандум инвестора, инструменты, подход и управление рисками</p>
                                 </a>
@@ -444,24 +560,24 @@
                     <ul class="sm-list">
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/mutual-funds/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/mutual-funds.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/<b>mutual-funds</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/mutual-funds.jpg?v=1798298585" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/<b>mutual-funds</b></span>
                                     <h3 class="sm-card__name">Mutual Funds</h3>
                                     <p class="sm-card__txt">Инвестиционные фонды Quantum Capital: Value Equity Fund и QC Tenge Fixed Income Fund. Ожидаемая доходность, валюта и срок инвестирования, ответы на частые вопросы</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/mutual-funds/tenge-fixed-income/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/mutual-funds-tenge-fixed-income.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/mutual-funds/<b>tenge-fixed-income</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/mutual-funds-tenge-fixed-income.jpg?v=1798298585" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/mutual-funds/<b>tenge-fixed-income</b></span>
                                     <h3 class="sm-card__name">Tenge Fixed Income Fund</h3>
                                     <p class="sm-card__txt">Tenge Fixed Income Fund — частный открытый инвестиционный фонд с налоговыми льготами: тенговые инструменты с фиксированной доходностью, меморандум инвестора, инструменты и подход</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/mutual-funds/value-equity/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/mutual-funds-value-equity.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/mutual-funds/<b>value-equity</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/mutual-funds-value-equity.jpg?v=1798298585" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/mutual-funds/<b>value-equity</b></span>
                                     <h3 class="sm-card__name">Value Equity Fund</h3>
                                     <p class="sm-card__txt">Фонд Value Equity Fund: долгосрочное опережение рынка американских акций (бенчмарк — SPY). Доходность, меморандум инвестора, инструменты, подход и управление рисками</p>
                                 </a>
@@ -474,24 +590,24 @@
                     <ul class="sm-list">
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/private-equity-funds/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/private-equity-funds.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/<b>private-equity-funds</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/private-equity-funds.jpg?v=1798298586" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/<b>private-equity-funds</b></span>
                                     <h3 class="sm-card__name">Private Equity Funds</h3>
                                     <p class="sm-card__txt">Фонды прямых инвестиций Quantum Capital: QC Growth Private Equity Fund и Quantum Capital Private Equity Fund для профессиональных инвесторов</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/other-services/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/other-services.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/<b>other-services</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/other-services.jpg?v=1798298586" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/<b>other-services</b></span>
                                     <h3 class="sm-card__name">Прочие услуги</h3>
                                     <p class="sm-card__txt">Услуги Quantum Capital: структурирование инвестиционных фондов в МФЦА и налоговое сопровождение клиентов</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/machine-learning/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/machine-learning.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/<b>machine-learning</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/machine-learning.jpg?v=1798298585" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/<b>machine-learning</b></span>
                                     <h3 class="sm-card__name">Машинное обучение</h3>
                                     <p class="sm-card__txt">Машинное обучение в Quantum Capital: алгоритмы прогнозируют изменение стоимости акций крупнейших компаний США и помогают зарабатывать привлекательную доходность</p>
                                 </a>
@@ -504,24 +620,24 @@
                     <ul class="sm-list">
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/academy/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/academy.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/<b>academy</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/academy.jpg?v=1798298582" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/<b>academy</b></span>
                                     <h3 class="sm-card__name">Академия</h3>
                                     <p class="sm-card__txt">Академия разумных инвестиций Quantum Capital: курсы по инвестициям и налогам для начинающих и опытных инвесторов</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/academy/portfolio/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/academy-portfolio.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/academy/<b>portfolio</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/academy-portfolio.jpg?v=1798298584" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/academy/<b>portfolio</b></span>
                                     <h3 class="sm-card__name">Что нужно знать инвестору для формирования и управления портфелем</h3>
                                     <p class="sm-card__txt">Курс Академии Quantum Capital: как избежать ошибок начинающих инвесторов, оценивать рынок, собирать портфель и управлять рисками</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/academy/taxes/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/academy-taxes.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/academy/<b>taxes</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/academy-taxes.jpg?v=1798298585" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/academy/<b>taxes</b></span>
                                     <h3 class="sm-card__name">Что инвестору нужно знать о налогах</h3>
                                     <p class="sm-card__txt">Курс Академии Quantum Capital: как инвестору правильно учитывать налоги, заполнять декларацию по ИПН (форма 240.00) и не оказаться в долгах у государства</p>
                                 </a>
@@ -534,48 +650,48 @@
                     <ul class="sm-list">
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/blog/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/blog.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/<b>blog</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/blog.jpg?v=1798298584" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/<b>blog</b></span>
                                     <h3 class="sm-card__name">Блог и новости</h3>
-                                    <p class="sm-card__txt">Блог Quantum Capital: обзоры рынка, полезные статьи об инвестициях и публикации о компании в Forbes Kazakhstan</p>
+                                    <p class="sm-card__txt">Блог Quantum Capital: обзоры рынка, полезные статьи об инвестициях и новости компании</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/blog/discipline-and-selectivity/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/blog-discipline-and-selectivity.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/blog/<b>discipline-and-selectivity</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/blog-discipline-and-selectivity.jpg?v=1798298583" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/blog/<b>discipline-and-selectivity</b></span>
                                     <h3 class="sm-card__name">Дисциплина и избирательность</h3>
                                     <p class="sm-card__txt">Когда за плечами накапливается жизненный опыт, а вместе с ним и сбережения, каждый начинает думать о сохранении и приумножении капитала.</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/blog/math-investing/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/blog-math-investing.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/blog/<b>math-investing</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/blog-math-investing.jpg?v=1798298583" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/blog/<b>math-investing</b></span>
                                     <h3 class="sm-card__name">Инвестиции на базе математики</h3>
-                                    <p class="sm-card__txt">Как Quantum Capital инвестирует с помощью машинного обучения — в интервью с сооснователем компании Ахметом Бяшимовым</p>
+                                    <p class="sm-card__txt">Как Quantum Capital инвестирует с помощью машинного обучения — в интервью с сооснователем компании Арманом Кайсаровым</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/blog/five-years/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/blog-five-years.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/blog/<b>five-years</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/blog-five-years.jpg?v=1798298583" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/blog/<b>five-years</b></span>
                                     <h3 class="sm-card__name">Quantum Capital: пять лет устойчивости и роста</h3>
                                     <p class="sm-card__txt">От достижений к новым вершинам: как Quantum Capital продолжает строить будущее для ваших инвестиций</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/blog/sustainable-profit/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/blog-sustainable-profit.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/blog/<b>sustainable-profit</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/blog-sustainable-profit.jpg?v=1798298583" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/blog/<b>sustainable-profit</b></span>
                                     <h3 class="sm-card__name">Устойчивая прибыль: анализ доходности и перспектив Quantum Capital</h3>
-                                    <p class="sm-card__txt">Quantum Capital (QC.KZ) является ведущей компанией по управлению активами состоятельных инвесторов, основанной в начале 2020 года незадолго до мирового кризиса, вызванного пандемией коронавируса.</p>
+                                    <p class="sm-card__txt">Из чего складывается устойчивая прибыль: как читать доходность, волатильность и просадку портфеля и почему риск важен не меньше результата</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/blog/market-growth/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/blog-market-growth.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/blog/<b>market-growth</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/blog-market-growth.jpg?v=1798298584" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/blog/<b>market-growth</b></span>
                                     <h3 class="sm-card__name">Какие факторы могут повлиять на рост рынка акций?</h3>
                                     <p class="sm-card__txt">Несмотря на рост индекса S&amp;P 500 на 14% в 2023 году, рынки продолжают быть волатильными. В данной статье наша команда выделяет основные технические факторы, которые могут повлиять на рост рынка акций в 4 квартале 2023 года и за весь 2024 год.</p>
                                 </a>
@@ -588,23 +704,24 @@
                     <ul class="sm-list">
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/contacts/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/contacts.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/<b>contacts</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/contacts.jpg?v=1798298584" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/<b>contacts</b></span>
                                     <h3 class="sm-card__name">Контакты</h3>
                                     <p class="sm-card__txt">Контакты Quantum Capital: телефон, WhatsApp, почта, социальные сети и адреса офисов в Астане и Алматы</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
                                 <a href="/qc/privacy-policy/">
-                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/privacy-policy.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
-                                    <span class="sm-card__url">qc.kz/<b>privacy-policy</b></span>
+                                    <span class="sm-card__img"><img src="/qc/assets/img/preview/privacy-policy.jpg?v=1798298586" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
+                                    <span class="sm-card__url">qc.moroz-case.com/<b>privacy-policy</b></span>
                                     <h3 class="sm-card__name">Политика конфиденциальности</h3>
                                     <p class="sm-card__txt">Политика Quantum Capital в отношении обработки персональных данных пользователей сайта</p>
                                 </a>
                             </li>
                     </ul>
                 </section>
-                <section class="sm-group" id="lab" style="scroll-margin-top: 130px">
+                <!-- Тестовые страницы из папки lab: карточки добавляются вручную, обложка — lab/<имя>/preview.jpg (1200×630) -->
+                <section class="sm-group" id="lab">
                     <span class="rule" data-reveal="rule"></span>
                     <h2 class="sec-label" data-reveal="fade"><i></i>Тестовые страницы</h2>
                     <ul class="sm-list">
@@ -613,7 +730,7 @@
                                     <span class="sm-card__img"><img src="/qc/lab/menu/preview.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
                                     <span class="sm-card__url">lab/<b>menu</b></span>
                                     <h3 class="sm-card__name">Меню «Услуги»</h3>
-                                    <p class="sm-card__txt">Три варианта выпадающего меню: как сейчас, фонды и стратегии, разделы услуг</p>
+                                    <p class="sm-card__txt">Карточки разделов услуг. Это меню уже стоит на&nbsp;сайте</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
@@ -621,7 +738,7 @@
                                     <span class="sm-card__img"><img src="/qc/lab/team/preview.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
                                     <span class="sm-card__url">lab/<b>team</b></span>
                                     <h3 class="sm-card__name">Галерея «Команда»</h3>
-                                    <p class="sm-card__txt">Варианты галереи сотрудников. Первый уже стоит на сайте</p>
+                                    <p class="sm-card__txt">Два варианта галереи сотрудников. Первый уже стоит на&nbsp;сайте</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
@@ -629,7 +746,7 @@
                                     <span class="sm-card__img"><img src="/qc/lab/figures/preview.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
                                     <span class="sm-card__url">lab/<b>figures</b></span>
                                     <h3 class="sm-card__name">Анимации фигур</h3>
-                                    <p class="sm-card__txt">Варианты движения фигур на первых экранах</p>
+                                    <p class="sm-card__txt">Варианты движения фигур на&nbsp;первых экранах</p>
                                 </a>
                             </li>
                             <li class="sm-card" data-reveal="card">
@@ -637,7 +754,7 @@
                                     <span class="sm-card__img"><img src="/qc/lab/adv-bg/preview.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async"></span>
                                     <span class="sm-card__url">lab/<b>adv-bg</b></span>
                                     <h3 class="sm-card__name">Фон для 3D-логотипа</h3>
-                                    <p class="sm-card__txt">Пять вариантов фона в блоке «Преимущества»</p>
+                                    <p class="sm-card__txt">Пять вариантов фона в&nbsp;блоке «Преимущества»</p>
                                 </a>
                             </li>
                     </ul>
@@ -651,34 +768,34 @@
         <div class="container footer__inner">
             <div class="footer__col footer__col--main">
                 <a href="/qc/" class="footer__brand" data-reveal="lines"><span class="line"><span>Quantum Capital</span></span></a>
-                <p class="footer__muted">© 2025 Quantum Capital. Все права защищены</p>
-                <ul class="footer__social">
-                    <li><a class="footer__muted" href="https://www.instagram.com/quantumcapitalkz/" target="_blank" rel="noopener">Instagram</a></li>
-                    <li><a class="footer__muted" href="https://www.youtube.com/@qc_kz" target="_blank" rel="noopener">Youtube</a></li>
-                    <li><a class="footer__muted" href="https://api.whatsapp.com/send?phone=77054033737" target="_blank" rel="noopener">WhatsApp</a></li>
-                    <li><a class="footer__muted" href="https://www.linkedin.com/company/quantum-capital-ltd/" target="_blank" rel="noopener">LinkedIn</a></li>
+                <p class="footer__muted" data-reveal="fade">© 2027 Quantum Capital. Все права защищены</p>
+                <ul class="footer__social" data-reveal="fade">
+                    <li><a class="footer__muted" href="#"><span class="link-roll" data-text="Instagram">Instagram</span></a></li>
+                    <li><a class="footer__muted" href="#"><span class="link-roll" data-text="Youtube">Youtube</span></a></li>
+                    <li><a class="footer__muted" href="#"><span class="link-roll" data-text="WhatsApp">WhatsApp</span></a></li>
+                    <li><a class="footer__muted" href="#"><span class="link-roll" data-text="LinkedIn">LinkedIn</span></a></li>
                 </ul>
             </div>
             <div class="footer__col">
-                <h2 class="footer__heading">Страницы</h2>
-                <ul class="footer__menu">
-                    <li><a href="/qc/about-us/">О компании</a></li>
-                    <li><a href="/qc/blog/">Блог</a></li>
-                    <li><a href="/qc/academy/">Академия</a></li>
-                    <li><a href="/qc/contacts/">Контакты</a></li>
-                    <li><a href="/qc/strategies/">Стратегии</a></li>
-                    <li><a href="/qc/mutual-funds/">Фонды</a></li>
-                    <li><a href="/qc/machine-learning/">Машинное обучение</a></li>
+                <h2 class="footer__heading" data-reveal="fade">Страницы</h2>
+                <ul class="footer__menu" data-reveal="fade">
+                    <li><a href="/qc/about-us/"><span class="link-roll" data-text="О компании">О компании</span></a></li>
+                    <li><a href="/qc/blog/"><span class="link-roll" data-text="Блог">Блог</span></a></li>
+                    <li><a href="/qc/academy/"><span class="link-roll" data-text="Академия">Академия</span></a></li>
+                    <li><a href="/qc/contacts/"><span class="link-roll" data-text="Контакты">Контакты</span></a></li>
+                    <li><a href="/qc/strategies/"><span class="link-roll" data-text="Стратегии">Стратегии</span></a></li>
+                    <li><a href="/qc/mutual-funds/"><span class="link-roll" data-text="Фонды">Фонды</span></a></li>
+                    <li><a href="/qc/machine-learning/"><span class="link-roll" data-text="Машинное обучение">Машинное обучение</span></a></li>
                 </ul>
-                <a class="footer__muted footer__bottom" href="/qc/privacy-policy/">Политика конфиденциальности</a>
+                <a class="footer__muted footer__bottom" data-reveal="fade" href="/qc/privacy-policy/"><span class="link-roll" data-text="Политика конфиденциальности">Политика конфиденциальности</span></a>
             </div>
             <div class="footer__col">
-                <h2 class="footer__heading">Контакты</h2>
-                <ul class="footer__menu">
-                    <li><a href="https://go.2gis.com/duDol" target="_blank" rel="noopener">Астана<br>Мангилик Ел 55/20 офис 246</a></li>
-                    <li><a href="https://go.2gis.com/sFMVP" target="_blank" rel="noopener">Алматы<br>ул. Ходжанова, 2/2, 7 этаж, офис 22</a></li>
+                <h2 class="footer__heading" data-reveal="fade">Контакты</h2>
+                <ul class="footer__menu" data-reveal="fade">
+                    <li><a class="footer__addr" href="#">Астана<br>пр-т Лазурный 12/4 офис 305</a></li>
+                    <li><a class="footer__addr" href="#">Алматы<br>ул. Облачная, 5/3, 4 этаж, офис 17</a></li>
                 </ul>
-                <a class="footer__muted footer__bottom" href="https://bymoroz.com/" target="_blank" rel="noopener">Website by MOROZ</a>
+                <a class="footer__muted footer__bottom" data-reveal="fade" href="https://bymoroz.com/" target="_blank" rel="noopener"><span class="link-roll" data-text="Website by MOROZ">Website by MOROZ</span></a>
             </div>
         </div>
     </footer>
@@ -699,7 +816,7 @@
                 <label class="field"><input type="email" name="mail" required autocomplete="email" placeholder=" "><span>Ваш email</span></label>
                 <label class="field field--area"><textarea name="message" rows="3" placeholder=" "></textarea><span>Сообщение</span></label>
                 <div class="form__row">
-                    <label class="file"><input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.rtf,.jpg,.jpeg,.png,.webp"><svg aria-hidden="true"><use href="#i-clip"/></svg><span class="file__txt">Прикрепить файл</span></label>
+                    <label class="file"><input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.rtf,.jpg,.jpeg,.png,.webp"><svg aria-hidden="true"><use href="#i-cloud"/></svg><span class="file__txt">Прикрепить файл</span></label>
                     <label class="check"><input type="checkbox" name="accept" checked required><i></i><span>Даю согласие на обработку <a href="/qc/privacy-policy/">персональных данных</a></span></label>
                 </div>
                 <div class="form__row form__row--send">
@@ -715,9 +832,14 @@
 
     <!-- Спрайт иконок: одна копия градиентов и путей вместо десятков дублей с одинаковыми id -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs><linearGradient id="dd-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="346"><stop stop-color="#02726e"/><stop offset="1" stop-color="#003c3a"/></linearGradient><linearGradient id="dot-grad" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#02726e"/><stop offset="1" stop-color="#003c3a"/></linearGradient></defs><!-- фигуры в меню «Услуги»; dot-grad — заливка точек в рисунках, см. блок «ТОЧКА» в style.css -->
         <symbol id="i-chevron" viewBox="0 0 20 20"><path d="M7.5 15L12.5 10L7.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
         <symbol id="i-chevron-left" viewBox="0 0 20 20"><path d="M12.5 15L7.5 10L12.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5H6.5a4.5 4.5 0 01-.6-8.96A6 6 0 0117.6 8.1 5.2 5.2 0 0117.5 18.5H17M12 11.5v8m0 0l-3-3m3 3l3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol><!-- файл в форме «Связаться с нами» -->
         <symbol id="i-clip" viewBox="0 0 24 24"><path d="M21 11.5l-8.5 8.5a5 5 0 01-7-7L14 4.5a3.3 3.3 0 014.7 4.7l-8.5 8.5a1.7 1.7 0 01-2.4-2.4L15.5 7.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
     </svg>
+    <!-- прогрев видеокарты — кадром позже первой отрисовки: сначала на экране «0%», потом прогрев (пока стоит «0»),
+         иначе первый кадр ждёт подготовки всех программ рисования -->
+    <script>(function (w) { var run = function () { w.QC_warm && QC_warm(); }; if (w.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(run); }); else run(); })(window);</script>
 </body>
 </html>

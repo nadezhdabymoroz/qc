@@ -8,32 +8,37 @@
     <meta name="description" content="Machine learning at Quantum Capital: algorithms predict changes in the stock prices of the largest US companies and help generate attractive returns">
     <meta name="theme-color" content="#f4f4f4">
     
-    <link rel="canonical" href="https://nadezhdabymoroz.github.io/qc/en/machine-learning/">
-    <link rel="alternate" hreflang="ru" href="https://qc.kz/machine-learning/">
-    <link rel="alternate" hreflang="en" href="https://qc.kz/en/machine-learning/">
-    <link rel="alternate" hreflang="x-default" href="https://qc.kz/machine-learning/">
+    <link rel="canonical" href="https://qc.moroz-case.com/en/machine-learning/">
+    <link rel="alternate" hreflang="ru" href="https://qc.moroz-case.com/machine-learning/">
+    <link rel="alternate" hreflang="en" href="https://qc.moroz-case.com/en/machine-learning/">
+    <link rel="alternate" hreflang="x-default" href="https://qc.moroz-case.com/machine-learning/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Quantum Capital">
     <meta property="og:locale" content="en_US">
-    <meta property="og:url" content="https://nadezhdabymoroz.github.io/qc/en/machine-learning/">
+    <meta property="og:url" content="https://qc.moroz-case.com/en/machine-learning/">
     <meta property="og:title" content="Machine learning">
     <meta property="og:description" content="Machine learning at Quantum Capital: algorithms predict changes in the stock prices of the largest US companies and help generate attractive returns">
-    <meta property="og:image" content="https://nadezhdabymoroz.github.io/qc/assets/img/preview/en-machine-learning.jpg">
+    <meta property="og:image" content="https://qc.moroz-case.com/assets/img/preview/en-machine-learning.jpg?v=1798298591">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" href="https://qc.kz/wp-content/themes/quantum/img/logo.ico" type="image/x-icon">
     
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap" media="print" onload="this.media='all'">
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FinancialService","@id":"https://qc.moroz-case.com/#org","name":"Quantum Capital","url":"https://qc.moroz-case.com/","image":"https://qc.moroz-case.com/assets/img/preview/home.jpg","email":"info@qc.example","telephone":"+77000000000","address":[{"@type":"PostalAddress","streetAddress":"Lazurny Ave 12/4, office 305","addressLocality":"Astana","addressCountry":"KZ"},{"@type":"PostalAddress","streetAddress":"Oblachnaya St 5/3, floor 4, office 17","addressLocality":"Almaty","addressCountry":"KZ"}]},{"@type":"WebSite","@id":"https://qc.moroz-case.com/#site","url":"https://qc.moroz-case.com/","name":"Quantum Capital","inLanguage":["ru","en"],"publisher":{"@id":"https://qc.moroz-case.com/#org"}}]}</script>
+    <link rel="icon" href="/qc/assets/img/favicon.ico" type="image/x-icon">
+    
+    <link rel="preload" as="font" type="font/woff2" href="/qc/assets/fonts/inter-tight-latin.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="/qc/assets/fonts/inter-tight-cyrillic.woff2" crossorigin>
 
     <script>
         /* Ставится до первой отрисовки: включает стартовые состояния анимаций.
            is-repeat — сайт в этой вкладке уже открывали: прелоадера нет, страница проявляется */
         (function (h) {
             h.className = h.className.replace('no-js', 'js is-loading');
+            // телефон или планшет: фото стоят на месте, без параллакса (iPad называет себя Mac)
+            try { if (matchMedia('(hover: none), (pointer: coarse)').matches || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) h.classList.add('is-touch'); } catch (e) {}
             try { if (sessionStorage.getItem('qc-preloader') === '1') h.classList.add('is-repeat'); } catch (e) {}
+            // все стили страницы пришли (их onload вызывает QC_css) — страницу можно рисовать под прелоадером
+            window.QC_css = function () { if (!document.querySelector('link[data-preload][media=print]')) h.classList.add('is-css'); };
         })(document.documentElement);
     </script>
     
@@ -42,11 +47,21 @@
         .no-js .preloader,.is-done .preloader,.is-repeat .preloader{display:none}
         /* переход между страницами: прежняя гаснет (is-away ставит main.js), новая проявляется */
         html{background:#f4f4f4}
-        .is-repeat body{opacity:0}
-        .is-repeat.is-ready body{opacity:1;transition:opacity .6s cubic-bezier(.4,0,.2,1)}
+        /* гаснет и проявляется накладка цвета фона, а не сама страница: от прозрачности на body
+           фото и видео перерисовывались в конце перехода и моргали */
+        .is-repeat body::before,.is-away body::before{content:"";position:fixed;inset:0;z-index:9990;background:#f4f4f4;pointer-events:none}
+        .is-repeat.is-ready body::before{opacity:0;visibility:hidden;transition:opacity .6s cubic-bezier(.4,0,.2,1),visibility 0s .6s}
         /* форма и меню скрыты ещё до загрузки style.css: иначе после неё они на глазах «закрываются» при каждом переходе */
         .modal,.mobile-menu,.dropdown{visibility:hidden}
-        html.is-away body{opacity:0!important;pointer-events:none;transition:opacity .35s cubic-bezier(.4,0,.2,1)!important}
+        /* пока не пришёл style.css, страница под прелоадером скрыта: иначе она перестраивается из «голой» разметки
+           и браузер считает это сдвигом всей страницы (CLS). is-css ставит onload у style.css ниже — страница
+           рисуется под шторками уже со стилями, как и раньше. display:none — браузер не тратит время на раскладку
+           «голой» страницы, которую всё равно никто не видит, и не качает раньше времени картинки с loading=lazy */
+        .js:not(.is-css) body{visibility:hidden}.js:not(.is-css) .preloader{visibility:visible}
+        .js:not(.is-css) body>:not(.preloader){display:none}
+        html.is-away body{pointer-events:none}
+        html.is-away body::before{opacity:1!important;visibility:visible!important;animation:qc-away .35s cubic-bezier(.4,0,.2,1);transition:none!important}
+        @keyframes qc-away{from{opacity:0}}
         .preloader__curtains{position:absolute;inset:0;display:flex;margin:0;padding:0;list-style:none}
         .preloader__curtain{flex:1 1 20%;height:100%;background:#f4f4f4;margin-right:-1px;transform:translate3d(0,0,0);transition:transform .95s cubic-bezier(.77,0,.18,1)}
         .preloader__curtain:nth-child(5){transition-delay:0s}
@@ -61,21 +76,25 @@
         .preloader__counter{position:absolute;left:2.08vw;bottom:1.56vw;display:flex;margin:0;font:400 9.375vw/.9 "Inter Tight",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#02726e 0,#003c3a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-right:.03em}
         .preloader__stage{transition:opacity .45s ease}
         .preloader__stage.is-out{opacity:0}
-        @media (max-width:767px){.preloader__counter{left:12px;bottom:16px;font-size:24vw}}
+        /* размеры и отступы счётчика — по ступеням исходного сайта; точки под те же ступени — в resize() ниже */
+        @media (max-width:1366px){.preloader__counter{left:2.93vw;bottom:2.34vw;font-size:8.78vw;letter-spacing:-.03em}}
+        @media (max-width:1024px){.preloader__counter{left:20px;bottom:32px;font-size:10.42vw}}
+        @media (max-width:479px){.preloader__counter{left:12px;bottom:120px;font-size:18.75vw}}
     </style>
     
-    <link rel="stylesheet" href="/qc/assets/css/style.css?v=1797251196" media="print" onload="this.media='all';this.setAttribute('data-loaded','')" data-preload>
-    <noscript><link rel="stylesheet" href="/qc/assets/css/style.css?v=1797251196"></noscript>
+    <link rel="stylesheet" href="/qc/assets/css/style.css?v=1798298785" media="print" onload="this.media='all';this.setAttribute('data-loaded','');QC_css()" data-preload>
+    <noscript><link rel="stylesheet" href="/qc/assets/css/style.css?v=1798298785"></noscript>
     
     <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
     <script src="/qc/assets/js/vendor/lenis.min.js?v=1797002964" defer></script>
-    <script src="/qc/assets/js/main.js?v=1797246481" defer></script>
-    <script src="/qc/assets/js/sections.js?v=1797241394" defer></script>
-    <link rel="stylesheet" href="/qc/assets/css/pages/academy.css?v=1797074399" media="print" onload="this.media='all';this.setAttribute('data-loaded','')" data-preload>
-    <noscript><link rel="stylesheet" href="/qc/assets/css/pages/academy.css?v=1797074399"></noscript>
-    <link rel="stylesheet" href="/qc/assets/css/pages/machine-learning.css?v=1797074399" media="print" onload="this.media='all';this.setAttribute('data-loaded','')" data-preload>
-    <noscript><link rel="stylesheet" href="/qc/assets/css/pages/machine-learning.css?v=1797074399"></noscript>
-    <script src="/qc/assets/js/pages/machine-learning.js?v=1797198363" defer></script>
+    <script src="/qc/assets/js/main.js?v=1798298634" defer></script>
+    <script src="/qc/assets/js/sections.js?v=1798298634" defer></script>
+    <link rel="stylesheet" href="/qc/assets/css/pages/academy.css?v=1798298785" media="print" onload="this.media='all';this.setAttribute('data-loaded','');QC_css()" data-preload>
+    <noscript><link rel="stylesheet" href="/qc/assets/css/pages/academy.css?v=1798298785"></noscript>
+    <link rel="stylesheet" href="/qc/assets/css/pages/machine-learning.css?v=1798298785" media="print" onload="this.media='all';this.setAttribute('data-loaded','');QC_css()" data-preload>
+    <noscript><link rel="stylesheet" href="/qc/assets/css/pages/machine-learning.css?v=1798298785"></noscript>
+    <script src="/qc/assets/js/pages/charts.js?v=1797272508" defer></script>
+    <script src="/qc/assets/js/pages/machine-learning.js?v=1797285984" defer></script>
 </head>
 
 <body>
@@ -136,6 +155,63 @@
             if (timeout) setTimeout(finish, timeout);
             return finish;
         }
+        /* ---------- Прогрев видеокарты ----------
+           Для каждого вида рисования (маска, размытие, скруглённое фото, градиентная линия) видеокарта при первой
+           встрече готовит отдельную программу, до 100 мс каждая. Чтобы это не случалось рывком во время прокрутки,
+           пока страница закрыта, рисуем невидимые образцы того, что на ней есть. Готовые программы браузер хранит
+           сам, поэтому каждый вид нужен один раз за визит. Вызывается в конце <body>, когда разметка уже прочитана.
+           Новый вид рисования на сайте — добавить сюда строку: признак на странице и образец. */
+        w.QC_warm = function () {
+            var fin = warmDone; warmDone = null;
+            if (!fin) return;
+            var was = '', now1 = [], html1 = '', G = 'linear-gradient(180deg,#02726e,#003c3a)';
+            try { was = sessionStorage.getItem('qc-warm') || ''; } catch (e) {}
+            var SRC = '<img alt="" width="90" height="70" src="data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAwBACdASpAAEAAPzmYvli+vacjqhZpc9AnCWkAAB71QFDt+i+O26g9dgAA/tjuYjtefb57VWOHeJKbFYJH+rjAAAA=" style="';
+            var LINE = '<path d="M9 9C60 2 80 90 150 60S200 20 190 110" fill="none" ';
+            var GRAD = '<defs><linearGradient id="warm-g" x2="0" y2="120" gradientUnits="userSpaceOnUse"><stop stop-color="#02726e"/><stop offset="1" stop-color="#003c3a"/></linearGradient></defs>';
+            function clip(inner, css) { return '<span style="display:inline-block;overflow:hidden;width:90px;height:70px;' + (css || '') + '">' + inner + '</span>'; }
+            function blur() { // размытие в движении у счётчиков (motionBlur в sections.js)
+                return [1, 2, 3.5, 5].map(function (s, i) {
+                    return '<svg width="0" height="0" style="position:absolute"><filter id="warm-b' + i + '" x="-5%" y="-25%" width="110%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 ' + s + '"/></filter></svg>' +
+                        '<b style="display:inline-block;font-weight:400;font-size:' + (i % 2 ? 108 : 180) + 'px;line-height:.9;padding-right:.05em;margin-right:-.05em;background:' + G + ';-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:url(#warm-b' + i + ')">5</b>';
+                }).join('');
+            }
+            [
+                ['text', 'main', function () { return '<svg width="30" height="30"><circle cx="15" cy="15" r="9.3"/><path d="M2 3L9 20L20 6" fill="none" stroke="#444"/></svg>' + clip('Аа', 'border-radius:14px'); }],
+                ['photo', 'main img', function () { return SRC + 'border-radius:12px">' + clip(SRC + 'transform:scale(1.07)">'); }],
+                ['news', '.news__img', function () { return clip(SRC + 'transform:scale(1.07)">', 'border-radius:14px') + clip(SRC + 'border-radius:14px;transform:translate(6.4px,5.3px)">', 'border-radius:14px'); }],
+                ['gray', '.team__photo, .ac-exp__photo', function () { return SRC + 'border-radius:12px;filter:grayscale(.4)">' + clip(SRC + 'transform:scale(1.07) translate(.3px,.4px);filter:grayscale(.35)">', 'border-radius:14px;transform:scale(.97)'); }],
+                ['form', 'main form', function () { return '<svg width="200" height="120" style="border-radius:14px;overflow:hidden">' + LINE + 'stroke="#02726e" stroke-width="1.6"/></svg>' +
+                    clip('<i style="display:block;width:80px;height:50px;border:1px solid #444;border-radius:10px;background:#f4f4f4">Аа</i>', 'border-radius:10px'); }],
+                ['line', '.fig, .ac-globe', function () { return '<svg width="200" height="120">' + GRAD + LINE + 'stroke="url(#warm-g)" stroke-width="2.4" stroke-dasharray="3 9"/></svg>'; }],
+                ['mask', '.pr-chart', function () { return '<svg width="219.4" height="139.3" viewBox="0 0 219 139" style="position:absolute;left:.4px;top:.3px">' + GRAD + '<mask id="warm-m" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="120">' + LINE + 'stroke="#fff" stroke-width="8"/></mask>' +
+                    '<g mask="url(#warm-m)">' + LINE + 'stroke="url(#warm-g)" stroke-width="2"/><path d="M180 100L190 110L200 100" fill="none" stroke="#003c3a"/></g></svg>'; }],
+                ['bars', '.ml-chart', function () { return '<svg width="200" height="120">' + GRAD + LINE + 'stroke="url(#warm-g)" stroke-opacity=".5"/></svg>'; }],
+                ['bar', '.ml-chart', function () { return '<svg width="20" height="140">' + GRAD + '<path d="M9.5 130V9" fill="none" stroke="url(#warm-g)" stroke-opacity=".5" shape-rendering="crispEdges"/></svg>'; }],
+                ['soft', '.partners', function () { return '<span style="display:inline-block;width:200px;height:140px;background:radial-gradient(#fff,#ddd)"></span>' + clip('<i style="display:block;width:70px;height:50px;background:#02726e;transform:translate(.4px,.3px)"></i>', 'border-radius:14px'); }],
+                ['blur', '.stat__num', blur]
+            ].forEach(function (x) {
+                if (was.indexOf(x[0] + ';') >= 0 || !d.querySelector(x[1])) return;
+                var k = now1.push(x[0]) - 1; // каждый образец — отдельный слой, как на странице
+                html1 += '<div style="position:absolute;left:' + (k % 3) * 500 + 'px;top:' + (k / 3 | 0) * 230 + 'px;width:480px;height:220px;will-change:transform">' + x[2]() + '</div>';
+            });
+            if (!now1.length || reduce) { fin(); return; }
+            var box = d.createElement('div');
+            box.setAttribute('aria-hidden', 'true');
+            box.style.cssText = 'position:fixed;inset:0;overflow:hidden;opacity:.004;z-index:10001;pointer-events:none;font:400 20px/1.2 Arial,sans-serif;color:#444';
+            box.innerHTML = html1;
+            html.appendChild(box); // не в <body>: при переходе между страницами он прозрачный и не рисуется
+            var left = 3;
+            (function wait() { // следующие кадры придут, когда видеокарта всё подготовит
+                if (left--) { w.requestAnimationFrame(wait); return; }
+                box.parentNode && box.parentNode.removeChild(box);
+                try { sessionStorage.setItem('qc-warm', was + now1.join(';') + ';'); } catch (e) {}
+                fin();
+            })();
+        };
+
+        var begin = function () {}; // запуск анимации прелоадера
+        var warmTask = task(1, 1500, 'warm'), warmDone = function () { warmTask(); begin(); };
         var domDone = task(2, 0, 'dom');
         function onReady() {
             domDone();
@@ -168,6 +244,7 @@
         }
         // страница открыта: запускаем её анимации
         function open() {
+            html.classList.add('is-css'); // на случай, если какой-то файл стилей не загрузился
             html.classList.remove('is-loading');
             html.classList.add('is-ready');
             w.QC_READY = true;
@@ -217,16 +294,23 @@
             size = r.width;
             cv.width = Math.round(r.width * DPR);
             cv.height = Math.round(r.height * DPR);
-            // шаг сетки как в видео: ~37px на 1920, не мельче 18px на телефонах
-            step = Math.max(18, Math.min(44, w.innerWidth * .019));
+            // шаг сетки: на компьютере как в видео, ~37px на 1920. На ноутбуке, планшете и телефоне — как на исходном сайте:
+            // там сторона анимации 51,24, 70 и 100% ширины экрана, а шаг точек — .062 этой стороны
+            var vw = w.innerWidth;
+            step = vw > 1366 ? Math.min(44, vw * .019) : vw * (vw > 1024 ? .5124 : vw > 479 ? .7 : 1) * .062;
         }
         resize();
-        w.addEventListener('resize', resize);
+        // размеры читаем в кадре, когда раскладка уже посчитана: прямо в событии resize это заставило бы
+        // браузер считать всю страницу внеочередной длинной задачей
+        var onResize = function () { w.requestAnimationFrame(resize); };
+        w.addEventListener('resize', onResize);
 
-        // плоская точка, как у всех частиц сайта
+        // точка с тем же градиентом сверху вниз, что у текста и кнопок (--grad)
         function drawDot(cx, cy, r) {
             if (r < .3) return;
-            ctx.fillStyle = '#077a74';
+            var g = ctx.createLinearGradient(0, cy - r, 0, cy + r);
+            g.addColorStop(0, '#02726e'); g.addColorStop(1, '#003c3a');
+            ctx.fillStyle = g;
             ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.2832); ctx.fill();
         }
 
@@ -290,14 +374,22 @@
             // перестройка слоёв в этот момент не попадает на движение
             setTimeout(function () {
                 finished = true;
-                w.removeEventListener('resize', resize);
+                w.removeEventListener('resize', onResize);
                 html.classList.add('is-done');
                 root.parentNode && root.parentNode.removeChild(root);
             }, reduce ? 400 : 2500);
         }
 
         renderNumber(0);
-        w.requestAnimationFrame(frame);
+        // точки и проценты стартуют, когда видеокарта готова: пауза приходится на «0», а не на середину движения
+        var begun = false;
+        begin = function () {
+            if (begun) return;
+            begun = true;
+            t0 = last = now();
+            w.requestAnimationFrame(frame);
+        };
+        setTimeout(begin, 1500); // страница читается слишком долго — не ждём
     })();
     </script>
     
@@ -310,12 +402,25 @@
                     <span class="link-roll" data-text="Services">Services</span>
                     <svg class="header__chevron" width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M24 12L16.7071 19.2929C16.3166 19.6834 15.6834 19.6834 15.2929 19.2929L8 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 </button>
+                
                 <div class="dropdown" id="services-menu">
-                    <ul class="dropdown__list">
-                        <li><a class="dropdown__item" href="/qc/en/mutual-funds/"><span>Mutual Funds</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
-                        <li><a class="dropdown__item" href="/qc/en/private-equity-funds/"><span>Private Equity Funds</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
-                        <li><a class="dropdown__item" href="/qc/en/strategies/"><span>Strategies</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
-                        <li><a class="dropdown__item" href="/qc/en/other-services/"><span>Other services</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
+                    <ul class="dropdown__grid">
+                        <li><a class="dropdown__card" href="/qc/en/mutual-funds/" data-ico="hex">
+                            <span class="dropdown__name">Mutual Funds</span><svg class="dropdown__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
+                            <svg class="dropdown__ico" viewBox="-8 -8 362 362" fill="none" aria-hidden="true"><path class="dd-ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/><g class="dd-fig"><g data-rot><path class="dd-dash" pathLength="600" d="M122.5 85.532H223.5L274 173L223.5 260.468H122.5L72 173Z"/></g></g><g data-ball="0" transform="translate(173 173)"><circle class="dd-ball" r="17"/></g></svg>
+                        </a></li>
+                        <li><a class="dropdown__card" href="/qc/en/private-equity-funds/" data-ico="sq3">
+                            <span class="dropdown__name">Private Equity Funds</span><svg class="dropdown__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
+                            <svg class="dropdown__ico" viewBox="-8 -8 362 362" fill="none" aria-hidden="true"><path class="dd-ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/><g class="dd-fig"><path class="dd-dash" pathLength="800" d="M77 77H173V173H77ZM173 173H269V269H173Z"/></g><g data-ball="0" transform="translate(77 77)"><circle class="dd-ball" r="17"/></g><g data-ball="1" transform="translate(173 173)"><circle class="dd-ball" r="17"/></g><g data-ball="2" transform="translate(269 269)"><circle class="dd-ball" r="17"/></g></svg>
+                        </a></li>
+                        <li><a class="dropdown__card" href="/qc/en/strategies/" data-ico="sq2">
+                            <span class="dropdown__name">Strategies</span><svg class="dropdown__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
+                            <svg class="dropdown__ico" viewBox="-8 -8 362 362" fill="none" aria-hidden="true"><path class="dd-ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/><g class="dd-fig"><path class="dd-dash" pathLength="440" d="M118 118H228V228H118Z"/></g><g data-ball="0" transform="translate(228 118)"><circle class="dd-ball" r="17"/></g><g data-ball="1" transform="translate(118 228)"><circle class="dd-ball" r="17"/></g></svg>
+                        </a></li>
+                        <li><a class="dropdown__card" href="/qc/en/other-services/" data-ico="orbit">
+                            <span class="dropdown__name">Other services</span><svg class="dropdown__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
+                            <svg class="dropdown__ico" viewBox="-8 -8 362 362" fill="none" aria-hidden="true"><path class="dd-ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/><g data-rot><g data-ball="0" transform="translate(317.2 263.1)"><circle class="dd-ball" r="24"/></g><g data-ball="1" transform="translate(28.8 82.9)"><circle class="dd-ball" r="12"/></g></g></svg>
+                        </a></li>
                     </ul>
                 </div>
             </div>
@@ -346,18 +451,29 @@
     
     <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
         <nav class="mobile-menu__nav container" aria-label="Mobile menu">
-            <a href="/qc/en/about-us/">About us</a>
-            <a href="/qc/en/mutual-funds/">Mutual Funds</a>
-            <a href="/qc/en/private-equity-funds/">Private Equity Funds</a>
-            <a href="/qc/en/strategies/">Strategies</a>
-            <a href="/qc/en/other-services/">Other services</a>
-            <a href="/qc/en/blog/">Blog</a>
-            <a href="/qc/en/academy/">Academy</a>
-            <a href="/qc/en/contacts/">Contacts</a>
+            <a class="mobile-menu__link" href="/qc/en/about-us/">About us</a>
+            <a class="mobile-menu__link" href="/qc/en/blog/">Blog</a>
+            
+            <div class="mobile-menu__group">
+                <button class="mobile-menu__link mobile-menu__more" type="button" aria-expanded="false" aria-controls="mobile-services">
+                    <span>Services</span>
+                    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M24 12L16.7071 19.2929C16.3166 19.6834 15.6834 19.6834 15.2929 19.2929L8 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </button>
+                <div class="mobile-menu__sub" id="mobile-services">
+                    <ul class="mobile-menu__cards">
+                        <li><a class="mobile-menu__card" href="/qc/en/mutual-funds/"><span>Mutual Funds</span></a></li>
+                        <li><a class="mobile-menu__card" href="/qc/en/private-equity-funds/"><span>Private Equity Funds</span></a></li>
+                        <li><a class="mobile-menu__card" href="/qc/en/strategies/"><span>Strategies</span></a></li>
+                        <li><a class="mobile-menu__card" href="/qc/en/other-services/"><span>Other services</span></a></li>
+                    </ul>
+                </div>
+            </div>
+            <a class="mobile-menu__link" href="/qc/en/academy/">Academy</a>
+            <a class="mobile-menu__link" href="/qc/en/contacts/">Contacts</a>
         </nav>
         <div class="mobile-menu__foot container">
-            <button class="mobile-menu__cta" type="button" data-open-contact>Contact us</button>
-            <span class="mobile-menu__langs"><a href="/qc/en/machine-learning/" class="is-active" aria-current="true" hreflang="en">en</a> / <a href="/qc/machine-learning/" hreflang="ru">ru</a></span>
+            <span class="mobile-menu__langs"><a href="/qc/en/machine-learning/" class="is-active" aria-current="true" hreflang="en">en</a><a href="/qc/machine-learning/" hreflang="ru">ru</a></span>
+            <button class="mobile-menu__cta" type="button" data-open-contact><span>Contact us</span><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
         </div>
     </div>
 
@@ -421,7 +537,7 @@
                 <div class="ml-res__top">
                     <div class="ml-res__head">
                         <h2 class="ac-title" data-reveal="lines"><span class="line"><span>Results</span></span></h2>
-                        <a class="link-arrow ml-res__pdf" href="/qc/assets/files/machine-learning.pdf" target="_blank" rel="noopener" data-reveal="fade"><span>Download the full report</span><svg aria-hidden="true"><use href="#i-chevron"/></svg></a>
+                        <a class="link-arrow ml-res__pdf" href="/qc/assets/files/machine-learning-sample.pdf" target="_blank" rel="noopener" data-reveal="fade"><span>Download the full report</span><svg aria-hidden="true"><use href="#i-chevron"/></svg></a>
                     </div>
                     <ul class="ml-stats">
                         <li class="ml-stat" data-reveal="fade">
@@ -445,19 +561,19 @@
                         </li>
                     </ul>
                 </div>
-
-                <figure class="ml-chart" id="ml-chart" data-curve="432,436,438,442,447,451,455,459,465,469,475,479,486,492,496,502,508,512,519,525,531,535,541,547,551,558,564,568,574,578,584,588,593,599,603,607,611,613,617,619,621,623,623,623,623,621,621,621,619,619,619,617,617,615,615,613,613,611,611,611,609,609,607,607,607,605,605,605,605,605,603,603,603,603,603,603,603,605,605,605,607,607,607,609,611,611,613,615,617,619,621,623,626,628,630,634,636,638,642,644,648,650,654,658,660,665,669,673,677,681,685,689,693,700,704,708,714,718,724,728,735,741,745,751,757,763,770,774,780,786,792,798,805,811,817,823,829,835,842,848,854,862,868,874,881,887,893,899,905,912,916,922,928,934,938,944,949,953,959,963,967,971,975,977,981,986,988,990,992,994,996,998,1000,1000,1000,1000,1000,998,996,994,992,988,981,975">
+                
+                <figure class="ml-chart" id="ml-chart" data-src="/qc/assets/data/machine-learning.csv">
                     <figcaption class="ml-legend">
                         <span class="ml-legend__item ml-legend__item--qc" data-reveal="fade"><i></i>Cumulative strategy</span>
                         <span class="ml-legend__item ml-legend__item--sp" data-reveal="fade"><i></i>Similar allocation in the S&amp;P</span>
                     </figcaption>
-                    <div class="ml-chart__plot" role="img" aria-label="Cumulative return of the strategy from 2020 to 2024: 144.91 versus 130.63 for a similar allocation in the S&amp;P 500">
+                    <div class="ml-chart__plot" role="img" aria-label="Cumulative return of the strategy and of a similar allocation in the S&amp;P 500">
                         <svg class="ml-chart__bars" aria-hidden="true"></svg>
                         <span class="ml-chart__base" aria-hidden="true"></span>
-                        <div class="ml-mark ml-mark--sp" aria-hidden="true"><span class="ml-mark__line"></span><span class="ml-mark__dot"></span><span class="ml-mark__tag">130.63</span></div>
-                        <div class="ml-mark ml-mark--qc" aria-hidden="true"><span class="ml-mark__line"></span><span class="ml-mark__dot"></span><span class="ml-mark__tag">144.91</span></div>
+                        <div class="ml-mark ml-mark--sp" aria-hidden="true"><span class="ml-mark__line"></span><span class="ml-mark__dot"></span><span class="ml-mark__tag"></span></div>
+                        <div class="ml-mark ml-mark--qc" aria-hidden="true"><span class="ml-mark__line"></span><span class="ml-mark__dot"></span><span class="ml-mark__tag"></span></div>
                     </div>
-                    <div class="ml-chart__years" aria-hidden="true"><span>2020</span><span>2024</span></div>
+                    <div class="ml-chart__years" aria-hidden="true" data-reveal="fade"><span>2020</span><span>2024</span></div>
                 </figure>
             </div>
         </section>
@@ -467,34 +583,34 @@
         <div class="container footer__inner">
             <div class="footer__col footer__col--main">
                 <a href="/qc/en/" class="footer__brand" data-reveal="lines"><span class="line"><span>Quantum Capital</span></span></a>
-                <p class="footer__muted">© 2025 Quantum Capital. All rights reserved</p>
-                <ul class="footer__social">
-                    <li><a class="footer__muted" href="https://www.instagram.com/quantumcapitalkz/" target="_blank" rel="noopener">Instagram</a></li>
-                    <li><a class="footer__muted" href="https://www.youtube.com/@qc_kz" target="_blank" rel="noopener">Youtube</a></li>
-                    <li><a class="footer__muted" href="https://api.whatsapp.com/send?phone=77054033737" target="_blank" rel="noopener">WhatsApp</a></li>
-                    <li><a class="footer__muted" href="https://www.linkedin.com/company/quantum-capital-ltd/" target="_blank" rel="noopener">LinkedIn</a></li>
+                <p class="footer__muted" data-reveal="fade">© 2027 Quantum Capital. All rights reserved</p>
+                <ul class="footer__social" data-reveal="fade">
+                    <li><a class="footer__muted" href="#"><span class="link-roll" data-text="Instagram">Instagram</span></a></li>
+                    <li><a class="footer__muted" href="#"><span class="link-roll" data-text="Youtube">Youtube</span></a></li>
+                    <li><a class="footer__muted" href="#"><span class="link-roll" data-text="WhatsApp">WhatsApp</span></a></li>
+                    <li><a class="footer__muted" href="#"><span class="link-roll" data-text="LinkedIn">LinkedIn</span></a></li>
                 </ul>
             </div>
             <div class="footer__col">
-                <h2 class="footer__heading">Pages</h2>
-                <ul class="footer__menu">
-                    <li><a href="/qc/en/about-us/">About the company</a></li>
-                    <li><a href="/qc/en/blog/">Blog</a></li>
-                    <li><a href="/qc/en/academy/">Academy</a></li>
-                    <li><a href="/qc/en/contacts/">Contacts</a></li>
-                    <li><a href="/qc/en/strategies/">Strategies</a></li>
-                    <li><a href="/qc/en/mutual-funds/">Funds</a></li>
-                    <li><a href="/qc/en/machine-learning/">Machine learning</a></li>
+                <h2 class="footer__heading" data-reveal="fade">Pages</h2>
+                <ul class="footer__menu" data-reveal="fade">
+                    <li><a href="/qc/en/about-us/"><span class="link-roll" data-text="About the company">About the company</span></a></li>
+                    <li><a href="/qc/en/blog/"><span class="link-roll" data-text="Blog">Blog</span></a></li>
+                    <li><a href="/qc/en/academy/"><span class="link-roll" data-text="Academy">Academy</span></a></li>
+                    <li><a href="/qc/en/contacts/"><span class="link-roll" data-text="Contacts">Contacts</span></a></li>
+                    <li><a href="/qc/en/strategies/"><span class="link-roll" data-text="Strategies">Strategies</span></a></li>
+                    <li><a href="/qc/en/mutual-funds/"><span class="link-roll" data-text="Funds">Funds</span></a></li>
+                    <li><a href="/qc/en/machine-learning/"><span class="link-roll" data-text="Machine learning">Machine learning</span></a></li>
                 </ul>
-                <a class="footer__muted footer__bottom" href="/qc/en/privacy-policy/">Privacy policy</a>
+                <a class="footer__muted footer__bottom" data-reveal="fade" href="/qc/en/privacy-policy/"><span class="link-roll" data-text="Privacy policy">Privacy policy</span></a>
             </div>
             <div class="footer__col">
-                <h2 class="footer__heading">Contacts</h2>
-                <ul class="footer__menu">
-                    <li><a href="https://go.2gis.com/duDol" target="_blank" rel="noopener">Astana<br>55/20 Mangilik El Ave., office 246</a></li>
-                    <li><a href="https://go.2gis.com/sFMVP" target="_blank" rel="noopener">Almaty<br>2/2 Khodzhanova St., 7th floor, office 22</a></li>
+                <h2 class="footer__heading" data-reveal="fade">Contacts</h2>
+                <ul class="footer__menu" data-reveal="fade">
+                    <li><a class="footer__addr" href="#">Astana<br>12/4 Lazurny Ave., office 305</a></li>
+                    <li><a class="footer__addr" href="#">Almaty<br>5/3 Oblachnaya St., 4th floor, office 17</a></li>
                 </ul>
-                <a class="footer__muted footer__bottom" href="https://bymoroz.com/" target="_blank" rel="noopener">Website by MOROZ</a>
+                <a class="footer__muted footer__bottom" data-reveal="fade" href="https://bymoroz.com/" target="_blank" rel="noopener"><span class="link-roll" data-text="Website by MOROZ">Website by MOROZ</span></a>
             </div>
         </div>
     </footer>
@@ -514,7 +630,7 @@
                 <label class="field"><input type="email" name="mail" required autocomplete="email" placeholder=" "><span>Your email</span></label>
                 <label class="field field--area"><textarea name="message" rows="3" placeholder=" "></textarea><span>Message</span></label>
                 <div class="form__row">
-                    <label class="file"><input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.rtf,.jpg,.jpeg,.png,.webp"><svg aria-hidden="true"><use href="#i-clip"/></svg><span class="file__txt">Attach a file</span></label>
+                    <label class="file"><input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.rtf,.jpg,.jpeg,.png,.webp"><svg aria-hidden="true"><use href="#i-cloud"/></svg><span class="file__txt">Attach a file</span></label>
                     <label class="check"><input type="checkbox" name="accept" checked required><i></i><span>I consent to the processing <a href="/qc/en/privacy-policy/">of personal data</a></span></label>
                 </div>
                 <div class="form__row form__row--send">
@@ -529,9 +645,13 @@
     </div>
     
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs><linearGradient id="dd-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="346"><stop stop-color="#02726e"/><stop offset="1" stop-color="#003c3a"/></linearGradient><linearGradient id="dot-grad" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#02726e"/><stop offset="1" stop-color="#003c3a"/></linearGradient></defs>
         <symbol id="i-chevron" viewBox="0 0 20 20"><path d="M7.5 15L12.5 10L7.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
         <symbol id="i-chevron-left" viewBox="0 0 20 20"><path d="M12.5 15L7.5 10L12.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5H6.5a4.5 4.5 0 01-.6-8.96A6 6 0 0117.6 8.1 5.2 5.2 0 0117.5 18.5H17M12 11.5v8m0 0l-3-3m3 3l3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
         <symbol id="i-clip" viewBox="0 0 24 24"><path d="M21 11.5l-8.5 8.5a5 5 0 01-7-7L14 4.5a3.3 3.3 0 014.7 4.7l-8.5 8.5a1.7 1.7 0 01-2.4-2.4L15.5 7.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
     </svg>
+    
+    <script>(function (w) { var run = function () { w.QC_warm && QC_warm(); }; if (w.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(run); }); else run(); })(window);</script>
 </body>
 </html>

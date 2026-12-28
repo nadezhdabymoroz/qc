@@ -8,11 +8,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap">
-    <link rel="stylesheet" href="/qc/assets/css/style.css?v=1797251196">
+    <link rel="stylesheet" href="/qc/assets/css/style.css?v=1798298785">
     <style>
-        /* Стенд: блок «Команда» с главной в четырёх раскладках. Вид элементов — из style.css сайта,
+        /* Стенд: блок «Команда» с главной в двух раскладках (варианты 2 и 3 убраны, номера прежние). Вид элементов — из style.css сайта,
            здесь только их расположение. Раскладки работают на экране шире 1024 px; на планшете
-           и телефоне все варианты выглядят как сейчас на сайте.
+           и телефоне оба варианта выглядят как сейчас на сайте.
            Утверждённый вариант переносим на сайт отдельно: его блок «ВАРИАНТ N» и функцию slider(). */
 
         /* ---------- ОБЩЕЕ ДЛЯ ВАРИАНТОВ ---------- */
@@ -27,39 +27,14 @@
             .tv .team__texts { flex: none; }
 
             /* ---------- ВАРИАНТ 1: как на оригинале, высота блока — по тексту ---------- */
-            .tv--1, .tv--2, .tv--3 { display: block; }
-            .tv--1 .team__info, .tv--2 .team__texts {
+            .tv--1 { display: block; }
+            .tv--1 .team__info {
                 position: absolute;
                 z-index: 2;
                 left: 0; top: 0;
                 width: calc((100% - var(--B) - 2 * var(--G)) / 2 - 2.08vw); /* два малых фото без отступа до большого */
             }
             .tv--1 .team__info { display: block; }
-
-            /* ---------- ВАРИАНТ 2: текст слева, стрелки и кнопка справа ---------- */
-            .tv--2 .team__info { position: static; display: block; }
-            .tv--2 .team__nav, .tv--2 .team__btn { position: absolute; z-index: 2; top: 0; margin: 0; }
-            .tv--2 .team__nav { left: calc(50% + var(--B) / 2 + var(--G)); top: .52vw; } /* сразу за большим фото */
-            .tv--2 .team__btn { right: 0; }
-
-            /* ---------- ВАРИАНТ 3: большое фото слева, текст в две колонки над малыми ---------- */
-            .tv--3 { --c1: 25.26vw; --nav-h: max(2.6vw, 36px); }
-            .tv--3 .team__info {
-                position: absolute;
-                z-index: 2;
-                left: calc(var(--B) + var(--G)); right: 0; top: 0;
-                display: grid;
-                grid-template-columns: var(--c1) minmax(0, 1fr);
-                column-gap: 2.08vw;
-                align-items: start;
-            }
-            .tv--3 .team__nav { position: relative; z-index: 1; grid-column: 1; grid-row: 1; margin: 0; }
-            .tv--3 .team__texts { grid-column: 1 / -1; grid-row: 1 / span 2; }
-            .tv--3 .team__text { display: grid; grid-template-columns: var(--c1) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 2.08vw; }
-            .tv--3 .team__name { grid-column: 1; margin-top: calc(var(--nav-h) + 2.08vw); }
-            .tv--3 .team__role { grid-column: 1; }
-            .tv--3 .team__bio { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; max-width: 34vw; }
-            .tv--3 .team__btn { grid-column: 2; grid-row: 3; }
 
             /* ---------- ВАРИАНТ 4: колонка текста, как сейчас, но карточки целые ---------- */
             .tv--4 .team__track { --small: calc((100% - var(--B) - 3 * var(--G)) / 3); }
@@ -102,7 +77,7 @@
             .lab-bar a { padding: 10px 14px; }
         }
     </style>
-    <script src="/qc/assets/js/main.js?v=1797246481" defer></script>
+    <script src="/qc/assets/js/main.js?v=1798298634" defer></script>
 </head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -112,14 +87,14 @@
 
     <main>
         <div class="container lab-top">
-            <h1>Блок «Команда»: четыре раскладки</h1>
-            <p>Вид элементов и поведение ленты одни и те же: фото идут по кругу, активное крупное, текст сменяется. Меняется только то, где стоят текст, стрелки, кнопка и фото. Самый длинный текст у Саяна Биримжана: на нём видно запас по высоте.</p>
+            <h1>Блок «Команда»: две раскладки</h1>
+            <p>Вид элементов и поведение ленты одни и те же: фото идут по кругу, активное крупное, текст сменяется. Меняется только то, где стоят текст, стрелки, кнопка и фото. Самый длинный текст у Данияра Есимхана: на нём видно запас по высоте.</p>
             <p>Заливка кнопок при наведении, для сравнения:</p>
             <div class="lab-fill"><a href="./" data-fill="1">Как на сайте</a><a href="./?fill=2" data-fill="2">Пробная</a></div>
-            <p class="lab-note">Раскладки отличаются на экране шире 1024 px. На планшете и телефоне все варианты выглядят как сейчас на сайте.</p>
+            <p class="lab-note">Раскладки отличаются на экране шире 1024 px. На планшете и телефоне оба варианта выглядят как сейчас на сайте.</p>
         </div>
 
-        <!-- Блок с главной страницы; скрипт ниже делает из него четыре копии с классами tv--1 … tv--4 -->
+        <!-- Блок с главной страницы; скрипт ниже делает из него две копии с классами tv--1 и tv--4 -->
         <section class="team lab-v" id="v1">
             <div class="container">
                 <div class="lab-cap"><b></b><div><h2></h2><p></p></div></div>
@@ -138,29 +113,29 @@
                         </div>
                         <div class="team__texts" aria-live="polite">
                             <article class="team__text">
-                                <h3 class="team__name">Эльмира Дуйсенбаева</h3>
+                                <h3 class="team__name">Динара Серикпаева</h3>
                                 <p class="team__role">Head of Back Office</p>
                                 <p class="team__bio">Ответственна за эффективное управление внутренними операциями, обеспечение точности и своевременности финансовой отчетности.</p>
                             </article>
                             <article class="team__text">
-                                <h3 class="team__name">Алмаз Досербеков</h3>
+                                <h3 class="team__name">Тимур Беркинов</h3>
                                 <p class="team__role">Главный юрист</p>
-                                <p class="team__bio">Главный юрист с более чем 20-летним опытом работы в международных юридических фирмах и крупных компаниях, включая AIX Биржа МФЦА, Dentons и Tethys Petroleum Plc.</p>
+                                <p class="team__bio">Главный юрист с&nbsp;более чем 15-летним опытом работы в&nbsp;международных юридических фирмах и&nbsp;крупных компаниях. Отвечает за&nbsp;правовое сопровождение фондов, сделок и&nbsp;договоров с&nbsp;клиентами.</p>
                             </article>
                             <article class="team__text">
-                                <h3 class="team__name">Ахмет Бяшимов</h3>
+                                <h3 class="team__name">Арман Кайсаров</h3>
                                 <p class="team__role">СЕО &amp; Founder</p>
-                                <p class="team__bio">Международный гроссмейстер и 9-кратный чемпион Азии по шашкам, в прошлом капитан сборной Казахстана по интеллектуальным играм.</p>
+                                <p class="team__bio">Отвечает за&nbsp;стратегию развития компании и&nbsp;её&nbsp;инвестиционную философию. Лично участвует в&nbsp;работе с&nbsp;ключевыми клиентами и&nbsp;в&nbsp;запуске новых продуктов.</p>
                             </article>
                             <article class="team__text">
-                                <h3 class="team__name">Саян Биримжан</h3>
+                                <h3 class="team__name">Данияр Есимхан</h3>
                                 <p class="team__role">Финансовый директор</p>
-                                <p class="team__bio">Финансовый специалист с более чем 14-летним опытом в сфере управления инвестициями, структурирования фондов и стратегического консультирования в Казахстане и Юго-Восточной Азии. Руководил разработкой и управлением рисками инвестиционных продуктов, включая облигационные и венчурные фонды в США и Сингапуре. Ранее работал в Ernst &amp; Young и PwC. Магистр финансов, Университет Warwick.</p>
+                                <p class="team__bio">Финансовый специалист с&nbsp;более чем 10-летним опытом в&nbsp;сфере управления инвестициями и&nbsp;структурирования фондов. Отвечает за&nbsp;финансовое планирование и&nbsp;отчётность компании, руководит разработкой инвестиционных продуктов и&nbsp;контролем рисков. Консультирует клиентов по&nbsp;вопросам инвестиций и&nbsp;финансового моделирования.</p>
                             </article>
                             <article class="team__text">
-                                <h3 class="team__name">Мейiржан Аблаев</h3>
+                                <h3 class="team__name">Нурлан Токтаров</h3>
                                 <p class="team__role">Инвестиционный директор</p>
-                                <p class="team__bio">Окончил бакалавриат Nazarbayev University и магистратуру KBTU. Отвечает за формирование портфелей, управление рисками, аллокацию активов и реализацию инвестиционных стратегий, основанных на фундаментальном анализе с учётом макроэкономических факторов.</p>
+                                <p class="team__bio">Отвечает за&nbsp;формирование портфелей, управление рисками, аллокацию активов и&nbsp;реализацию инвестиционных стратегий, основанных на&nbsp;фундаментальном анализе с&nbsp;учётом макроэкономических факторов.</p>
                             </article>
                         </div>
                         <a class="btn-pill team__btn" href="/qc/team/">
@@ -170,11 +145,11 @@
                     </div>
                     <div class="team__viewport">
                         <ul class="team__track">
-                            <li class="team__photo"><button type="button" aria-label="Эльмира Дуйсенбаева"><img src="/qc/assets/img/team/team-1.webp" alt="" style="object-position:center 30%" decoding="async"></button></li>
-                            <li class="team__photo"><button type="button" aria-label="Алмаз Досербеков"><img src="/qc/assets/img/team/team-2.webp" alt="" style="object-position:center 20%" decoding="async"></button></li>
-                            <li class="team__photo"><button type="button" aria-label="Ахмет Бяшимов"><img src="/qc/assets/img/team/team-3.webp" alt="" decoding="async"></button></li>
-                            <li class="team__photo"><button type="button" aria-label="Саян Биримжан"><img src="/qc/assets/img/team/team-4.webp" alt="" decoding="async"></button></li>
-                            <li class="team__photo"><button type="button" aria-label="Мейiржан Аблаев"><img src="/qc/assets/img/team/team-5.webp" alt="" style="object-position:center 10%" decoding="async"></button></li>
+                            <li class="team__photo"><button type="button" aria-label="Динара Серикпаева"><img src="/qc/assets/img/team/team-1-art.webp" alt="" style="object-position:center 30%" decoding="async"></button></li>
+                            <li class="team__photo"><button type="button" aria-label="Тимур Беркинов"><img src="/qc/assets/img/team/team-2-art.webp" alt="" style="object-position:center 20%" decoding="async"></button></li>
+                            <li class="team__photo"><button type="button" aria-label="Арман Кайсаров"><img src="/qc/assets/img/team/team-3-art.webp" alt="" decoding="async"></button></li>
+                            <li class="team__photo"><button type="button" aria-label="Данияр Есимхан"><img src="/qc/assets/img/team/team-4-art.webp" alt="" decoding="async"></button></li>
+                            <li class="team__photo"><button type="button" aria-label="Нурлан Токтаров"><img src="/qc/assets/img/team/team-5-art.webp" alt="" style="object-position:center 10%" decoding="async"></button></li>
                         </ul>
                     </div>
                 </div>
@@ -183,30 +158,26 @@
     </main>
 
     <nav class="lab-bar" aria-label="Варианты">
-        <a href="#v1">Вариант 1</a><a href="#v2">Вариант 2</a><a href="#v3">Вариант 3</a><a href="#v4">Вариант 4</a>
+        <a href="#v1">Вариант 1</a><a href="#v4">Вариант 4</a>
     </nav>
 
     <script>
-    /* Копии блока делаем сразу, до main.js: типографика и заливка кнопок сайта применятся ко всем четырём */
+    /* Копии блока делаем сразу, до main.js: типографика и заливка кнопок сайта применятся к обоим */
     (function () {
         var CAPS = [
-            ['Как на оригинале, высота блока по тексту',
+            [1, 'Как на оригинале, высота блока по тексту',
              'Раскладка оригинала: пять фото во всю ширину, текст и кнопка слева над малыми фото. Кнопка стоит сразу под текстом и поднимается вместе с ним. Высота блока считается по самому длинному тексту, поэтому текст и кнопка не заходят на фото ни на каком экране. Цена: крупное фото становится выше, чем на оригинале.'],
-            ['Текст слева, стрелки и кнопка справа',
-             'Та же лента из пяти фото. Стрелки и кнопка стоят на пустом месте справа, над малыми фото, стрелки сразу за активным фото. Слева остаётся только текст, ему нужно меньше высоты, и блок почти не растёт.'],
-            ['Крупное фото слева, текст над лентой',
-             'Активное фото стоит первым, справа от него четыре малых: видно всех пятерых. Текст в две колонки над малыми фото: слева стрелки, имя и должность, справа описание и кнопка под ним. У текста самый большой запас по ширине, поэтому высота блока не меняется.'],
-            ['Колонка текста, целые карточки',
-             'Раскладка, как сейчас на сайте: у текста своя колонка, фото он не перекрывает, кнопка стоит по нижнему краю фото. Ширина малых фото считается от ширины экрана, поэтому карточки всегда целые, обрезанной нет. Видно четверых из пяти, малые фото мельче, чем в остальных вариантах.']
+            [4, 'Колонка текста, целые карточки',
+             'Раскладка, которая была на сайте раньше: у текста своя колонка, фото он не перекрывает, кнопка стоит по нижнему краю фото. Ширина малых фото считается от ширины экрана, поэтому карточки всегда целые, обрезанной нет. Видно четверых из пяти, малые фото мельче, чем в первом варианте.']
         ];
         var first = document.getElementById('v1'), main = first.parentNode;
         CAPS.forEach(function (c, i) {
             var s = i ? main.appendChild(first.cloneNode(true)) : first;
-            s.id = 'v' + (i + 1);
-            s.querySelector('.tv').className = 'team__body tv tv--' + (i + 1); // копия снята с первого блока: класс ставим заново
-            s.querySelector('.lab-cap b').textContent = i + 1;
-            s.querySelector('.lab-cap h2').textContent = c[0];
-            s.querySelector('.lab-cap p').textContent = c[1];
+            s.id = 'v' + c[0];
+            s.querySelector('.tv').className = 'team__body tv tv--' + c[0]; // копия снята с первого блока: класс ставим заново
+            s.querySelector('.lab-cap b').textContent = c[0];
+            s.querySelector('.lab-cap h2').textContent = c[1];
+            s.querySelector('.lab-cap p').textContent = c[2];
         });
     })();
 
@@ -223,7 +194,7 @@
         function px(el, prop) { return parseFloat(getComputedStyle(el)[prop]) || 0; }
 
         // lead — малых фото слева от активного; text — где стоит текст: над малыми фото или в своей колонке
-        var VARIANTS = { 1: { lead: 2, text: 'over' }, 2: { lead: 2, text: 'over' }, 3: { lead: 0, text: 'over' }, 4: { lead: 1, text: 'side' } };
+        var VARIANTS = { 1: { lead: 2, text: 'over' }, 4: { lead: 1, text: 'side' } };
 
         function slider(root, kind) {
             var conf = VARIANTS[kind];
@@ -322,20 +293,17 @@
                     var small = probe.getBoundingClientRect().height;
                     var navH = nav.offsetHeight + px(nav, 'marginBottom'), btnH = btn.offsetHeight + px(btn, 'marginTop');
                     var need = kind === 1 ? navH + maxH + btnH + gapY + small     // стрелки, текст и кнопка над малыми фото
-                        : kind === 2 ? Math.max(maxH, btn.offsetHeight) + gapY + small // над малыми фото только текст
-                        : kind === 3 ? maxH + btnH + gapY + small                 // текст в две колонки, кнопка под описанием
                         : navH + maxH + btnH;                                     // колонка рядом с лентой
                     if (need > base) track.style.height = Math.ceil(need) + 'px';
                 }
                 lift();
                 measure();
             }
-            // кнопка стоит под текущим текстом (вариант 1) или под его описанием (вариант 3)
+            // кнопка стоит под текущим текстом (вариант 1)
             function lift() {
                 var up = 0;
                 if (desktop.matches && maxH) {
                     if (kind === 1) up = maxH - texts[idx].offsetHeight;
-                    if (kind === 3) up = maxH - $('.team__bio', texts[idx]).offsetHeight;
                 }
                 btn.style.setProperty('--lift', Math.max(0, up) + 'px');
             }
@@ -393,7 +361,7 @@
             if (d.fonts && d.fonts.ready) d.fonts.ready.then(fit);
             w.addEventListener('load', fit);
         }
-        $$('.tv').forEach(function (root, i) { slider(root, i + 1); });
+        $$('.tv').forEach(function (root) { slider(root, root.classList.contains('tv--4') ? 4 : 1); });
 
         /* ---------- курсор «листать»: как на сайте, один на все ленты ---------- */
         (function () {

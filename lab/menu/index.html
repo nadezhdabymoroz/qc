@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-v="2">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="robots" content="noindex, nofollow, noarchive">
@@ -8,15 +8,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap">
-    <link rel="stylesheet" href="/qc/assets/css/style.css?v=1797251196">
+    <link rel="stylesheet" href="/qc/assets/css/style.css?v=1798298785">
     <style>
-        /* Стенд: шапка и стили с сайта, поверх — ещё два варианта меню «Услуги».
-           Утверждённый вариант переносим на сайт отдельно: блок «ВАРИАНТ 2» (стили у второго и третьего общие),
-           его разметка и скрипт фигур. */
+        /* Стенд: шапка и стили с сайта, поверх — выбранное меню «Услуги» с карточками разделов (был вариант 3).
+           На сайт переносим отдельно: стили .m2, разметку #services-menu и скрипт фигур. */
 
-        /* ---------- ВАРИАНТ 2 ---------- */
+        /* ---------- МЕНЮ: РАЗДЕЛЫ УСЛУГ ---------- */
         /* Все размеры в em от размера текста меню, поэтому на любом экране панель сохраняет пропорции.
-           Размеры и место панели сняты с qc.kz: 590px на экране 1920, текст 16px, левый край под словом «Услуги» */
+           Размеры и место панели сняты с исходного сайта: 590px на экране 1920, текст 16px, левый край под словом «Услуги» */
         .m2 {
             font-size: clamp(14px, .83vw, 22px);
             --ease: cubic-bezier(.55, -.01, .19, 1);
@@ -33,10 +32,10 @@
         }
         .header__services.is-open .m2 { clip-path: inset(0 0 0 0 round 8px); }
         /* мостик над зазором: курсор доходит от кнопки до панели, и она не закрывается */
-        html:not([data-v="1"]) .header__services.is-open::after { content: ""; position: absolute; left: 0; right: -6em; top: 100%; height: calc(max(24px, 2.18vw) + 1px); }
+        .header__services.is-open::after { content: ""; position: absolute; left: 0; right: -6em; top: 100%; height: calc(max(24px, 2.18vw) + 1px); }
 
         .m2__grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
-        .m2__card, .m2__all {
+        .m2__card {
             position: relative;
             display: block;
             border-radius: 4px;
@@ -48,13 +47,9 @@
         .m2__name { position: absolute; left: .76em; right: .76em; top: .66em; line-height: 1.2; letter-spacing: -.03em; white-space: nowrap; }
         .m2__arrow { position: absolute; left: .65em; bottom: .95em; width: 1.7em; height: 1.7em; transition: transform .45s var(--ease-out), color .3s ease; }
         .m2__ico { position: absolute; right: .64em; bottom: .64em; width: 3.75em; height: 3.75em; overflow: visible; }
-        .m2__all { display: flex; align-items: center; margin-top: .5em; height: 3.33em; padding: 0 .76em; background: var(--grad); color: #fff; letter-spacing: -.03em; overflow: hidden; isolation: isolate; }
-        .m2__all::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #02726e; opacity: 0; transition: opacity .35s ease; }
-        .m2__all .m2__arrow { position: static; margin-left: auto; margin-right: .25em; }
-
         /* появление: панель раскрывается, карточки проявляются по очереди */
-        .header__services.is-open .m2__card, .header__services.is-open .m2__all { opacity: 1; transform: none; transition-delay: calc(.1s + var(--n, 0) * .05s), calc(.1s + var(--n, 0) * .05s), 0s; }
-        .m2 li:nth-child(2) { --n: 1; } .m2 li:nth-child(3) { --n: 2; } .m2 li:nth-child(4) { --n: 3; } .m2__all { --n: 4; }
+        .header__services.is-open .m2__card { opacity: 1; transform: none; transition-delay: calc(.1s + var(--n, 0) * .05s), calc(.1s + var(--n, 0) * .05s), 0s; }
+        .m2 li:nth-child(2) { --n: 1; } .m2 li:nth-child(3) { --n: 2; } .m2 li:nth-child(4) { --n: 3; }
 
         /* фигуры: круг прорисовывается, рисунок проявляется, точки вырастают; при закрытии всё готово к новому показу */
         .m2-ring, .m2-dash { stroke: url(#m2-grad); }
@@ -69,27 +64,18 @@
         @media (hover: hover) {
             .m2__card:hover { background: #ececec; }
             .m2__card:hover .m2__arrow { color: var(--c-green); transform: translateX(4px); }
-            .m2__all:hover::before { opacity: 1; }
-            .m2__all:hover .m2__arrow { transform: translateX(4px); }
         }
-        .m2__card:focus-visible, .m2__all:focus-visible { outline: 2px solid var(--c-green); outline-offset: 2px; border-radius: 4px; }
+        .m2__card:focus-visible { outline: 2px solid var(--c-green); outline-offset: 2px; border-radius: 4px; }
         @media (prefers-reduced-motion: reduce) { .m2 *, .m2 { transition-duration: 0s !important; transition-delay: 0s !important; } }
 
-        /* ---------- ВАРИАНТ 3: те же стили, другие карточки (разделы услуг) и без зелёной строки ---------- */
-
         /* ---------- СТЕНД ---------- */
-        html[data-v="1"] .m2, html[data-v="2"] #services-menu, html[data-v="2"] .m3,
-        html[data-v="3"] #services-menu, html[data-v="3"] #services-menu-2 { display: none; }
         .lab-hero__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
         .lab-next { min-height: 110vh; padding-top: 12vw; }
         .lab-next p { max-width: 34em; }
-        .lab-bar { position: fixed; z-index: 120; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: #fff; box-shadow: 0 10px 40px rgba(0, 0, 0, .18); color: #444; font-size: 15px; white-space: nowrap; }
-        .lab-bar button { padding: 10px 18px; border-radius: 999px; transition: background-color .3s ease, color .3s ease; }
-        .lab-bar button[aria-pressed="true"] { background: var(--grad); color: #fff; }
         .lab-note { display: none; }
         @media (max-width: 1024px) { .lab-note { display: block; position: absolute; left: var(--gutter); right: var(--gutter); top: 40%; font-size: 18px; } }
     </style>
-    <script src="/qc/assets/js/main.js?v=1797246481" defer></script>
+    <script src="/qc/assets/js/main.js?v=1798298634" defer></script>
 </head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="m2-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="346"><stop stop-color="#02726e"/><stop offset="1" stop-color="#003c3a"/></linearGradient></defs><symbol id="i-chevron" viewBox="0 0 20 20"><path d="M7.5 15L12.5 10L7.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
@@ -103,37 +89,8 @@
                     <span class="link-roll" data-text="Услуги">Услуги</span>
                     <svg class="header__chevron" width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M24 12L16.7071 19.2929C16.3166 19.6834 15.6834 19.6834 15.2929 19.2929L8 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 </button>
-                <div class="dropdown" id="services-menu">
-                    <ul class="dropdown__list">
-                        <li><a class="dropdown__item" href="/qc/mutual-funds/"><span>Mutual Funds</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
-                        <li><a class="dropdown__item" href="/qc/private-equity-funds/"><span>Private Equity Funds</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
-                        <li><a class="dropdown__item" href="/qc/other-services/"><span>Прочие услуги</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
-                    </ul>
-                </div>
-                <!-- Вариант 2: карточки по макету -->
-                <div class="dropdown m2" id="services-menu-2">
-                    <ul class="m2__grid">
-                        <li><a class="m2__card" href="/qc/mutual-funds/value-equity/" data-ico="hex">
-                            <span class="m2__name">Value Equity Fund</span><svg class="m2__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
-                            <svg class="m2__ico" viewBox="-8 -8 362 362" fill="none" aria-hidden="true"><path class="m2-ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/><g class="m2-fig"><g data-rot><path class="m2-dash" pathLength="600" d="M122.5 85.532H223.5L274 173L223.5 260.468H122.5L72 173Z"/></g></g><g data-ball="0" transform="translate(173 173)"><circle class="m2-ball" r="17"/></g></svg>
-                        </a></li>
-                        <li><a class="m2__card" href="/qc/strategies/fixed-income-plus/" data-ico="sq3">
-                            <span class="m2__name">Fixed Income Plus</span><svg class="m2__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
-                            <svg class="m2__ico" viewBox="-8 -8 362 362" fill="none" aria-hidden="true"><path class="m2-ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/><g class="m2-fig"><path class="m2-dash" pathLength="800" d="M77 77H173V173H77ZM173 173H269V269H173Z"/></g><g data-ball="0" transform="translate(77 77)"><circle class="m2-ball" r="17"/></g><g data-ball="1" transform="translate(173 173)"><circle class="m2-ball" r="17"/></g><g data-ball="2" transform="translate(269 269)"><circle class="m2-ball" r="17"/></g></svg>
-                        </a></li>
-                        <li><a class="m2__card" href="/qc/mutual-funds/tenge-fixed-income/" data-ico="sq2">
-                            <span class="m2__name">QC Tenge Fixed Income Fund</span><svg class="m2__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
-                            <svg class="m2__ico" viewBox="-8 -8 362 362" fill="none" aria-hidden="true"><path class="m2-ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/><g class="m2-fig"><path class="m2-dash" pathLength="440" d="M118 118H228V228H118Z"/></g><g data-ball="0" transform="translate(228 118)"><circle class="m2-ball" r="17"/></g><g data-ball="1" transform="translate(118 228)"><circle class="m2-ball" r="17"/></g></svg>
-                        </a></li>
-                        <li><a class="m2__card" href="/qc/other-services/" data-ico="orbit">
-                            <span class="m2__name">Налоговое сопровождение</span><svg class="m2__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
-                            <svg class="m2__ico" viewBox="-8 -8 362 362" fill="none" aria-hidden="true"><path class="m2-ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/><g data-rot><g data-ball="0" transform="translate(317.2 263.1)"><circle class="m2-ball" r="24"/></g><g data-ball="1" transform="translate(28.8 82.9)"><circle class="m2-ball" r="12"/></g></g></svg>
-                        </a></li>
-                    </ul>
-                    <a class="m2__all" href="/qc/strategies/"><span>Все стратегии</span><svg class="m2__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg></a>
-                </div>
-                <!-- Вариант 3: разделы услуг -->
-                <div class="dropdown m2 m3" id="services-menu-3">
+                <!-- Карточки разделов услуг -->
+                <div class="dropdown m2" id="services-menu">
                     <ul class="m2__grid">
                         <li><a class="m2__card" href="/qc/mutual-funds/" data-ico="hex">
                             <span class="m2__name">Mutual Funds</span><svg class="m2__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
@@ -187,12 +144,6 @@
         </section>
         <section class="lab-next container"><p>Светлая часть страницы: здесь видно, как меню смотрится на светлом фоне. Шапка появляется, если прокрутить немного вверх.</p></section>
     </main>
-
-    <div class="lab-bar" role="group" aria-label="Вариант меню">
-        <button type="button" data-set="1" aria-pressed="false">1. Как сейчас</button>
-        <button type="button" data-set="2" aria-pressed="true">2. Фонды и стратегии</button>
-        <button type="button" data-set="3" aria-pressed="false">3. Разделы услуг</button>
-    </div>
 
     <script>
     /* Фигуры в карточках: стоят, пока на карточку не навели, потом двигаются шагами, как на страницах услуг */
@@ -248,20 +199,9 @@
             card.addEventListener('pointerleave', function () { over = false; });
         });
 
-        /* ---------- Стенд: переключение вариантов, меню сразу открывается ---------- */
+        /* ---------- Стенд: меню сразу открывается ---------- */
         var wrap = d.querySelector('[data-dropdown]'), btn = wrap.querySelector('button');
-        function open() { if (!wrap.classList.contains('is-open')) btn.click(); }
-        Array.prototype.forEach.call(d.querySelectorAll('[data-set]'), function (b) {
-            b.addEventListener('click', function () {
-                d.documentElement.setAttribute('data-v', b.getAttribute('data-set'));
-                btn.setAttribute('aria-controls', { 1: 'services-menu', 2: 'services-menu-2', 3: 'services-menu-3' }[b.getAttribute('data-set')]);
-                d.querySelectorAll('[data-set]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-                setTimeout(open, 60);
-            });
-        });
-        // адрес с ?v=1, ?v=2 или ?v=3 сразу показывает нужный вариант
-        var ask = /[?&]v=([123])/.exec(location.search);
-        window.addEventListener('load', function () { setTimeout(function () { if (ask) d.querySelector('[data-set="' + ask[1] + '"]').click(); else open(); }, 500); });
+        window.addEventListener('load', function () { setTimeout(function () { if (!wrap.classList.contains('is-open')) btn.click(); }, 500); });
     })();
     </script>
 </body>

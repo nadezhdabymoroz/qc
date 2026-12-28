@@ -33,9 +33,9 @@
 @media (max-width: 767px) { .ar__crumbs [aria-current] { overflow: visible; white-space: normal; } }
 
 /* строки заголовков, нарезанные скриптом: задержки для 4-й строки и дальше */
-.js [data-reveal="lines"].is-in .line:nth-child(4) > span { transition-delay: .24s; }
-.js [data-reveal="lines"].is-in .line:nth-child(5) > span { transition-delay: .32s; }
-.js [data-reveal="lines"].is-in .line:nth-child(6) > span { transition-delay: .4s; }
+.js [data-reveal="lines"].is-in .line:nth-child(4) > span { transition-delay: calc(var(--d, 0s) + .24s); }
+.js [data-reveal="lines"].is-in .line:nth-child(5) > span { transition-delay: calc(var(--d, 0s) + .32s); }
+.js [data-reveal="lines"].is-in .line:nth-child(6) > span { transition-delay: calc(var(--d, 0s) + .4s); }
 
 /* =========================================================
    СПИСОК СТАТЕЙ
@@ -55,7 +55,8 @@
 /* ---------- Рубрики ---------- */
 .bl-cats {
     position: sticky;
-    top: calc(var(--header-h) + 1.04vw);
+    top: calc(var(--head-off) + 1.04vw);
+    transition: top var(--head-move);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -65,29 +66,14 @@
 .bl-cat {
     display: inline-flex;
     align-items: center;
-    font-size: .83vw;
+    font-size: var(--fs-small);
     line-height: 1.2;
     color: rgba(68, 68, 68, .32);
     text-align: left;
     transition: color .4s ease;
 }
 /* число статей в рубрике */
-.bl-cat__n {
-    align-self: flex-start;
-    margin: -.15em 0 0 .3em;
-    font-size: .62em;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-    opacity: .8;
-}
-/* точка у выбранной рубрики */
-.bl-cat::after {
-    content: "";
-    margin-left: .52vw;
-    transform: scale(0);
-}
 .bl-cat.is-active { color: #444; }
-.bl-cat.is-active::after { transform: scale(1); }
 @media (hover: hover) { .bl-cat:not(.is-active):hover { color: rgba(68, 68, 68, .7); } }
 
 /* ---------- Карточки ---------- */
@@ -113,7 +99,7 @@
     padding: .42vw;
     border: 1px solid rgba(68, 68, 68, .12);
     border-radius: .21vw;
-    font-size: .83vw;
+    font-size: var(--fs-small);
     line-height: 1.2;
     color: rgba(68, 68, 68, .32);
     transition: color .4s ease, border-color .4s ease;
@@ -174,7 +160,7 @@
     transform: translate3d(-50%, -50%, 0);
     transition: opacity var(--fill-out);
 }
-.bl-card__date { font-size: .83vw; color: rgba(68, 68, 68, .46); }
+.bl-card__date { font-size: var(--fs-small); color: rgba(68, 68, 68, .46); }
 .bl-card > a:focus-visible { outline: 2px solid var(--c-green); outline-offset: 3px; }
 @media (hover: hover) {
     .bl-card > a:hover { transform: translate3d(0, -.31vw, 0); box-shadow: 0 1.56vw 3.13vw rgba(0, 60, 58, .08); }
@@ -216,7 +202,7 @@
 }
 
 /* ---------- Левая колонка: «назад» и оглавление (закреплены) ---------- */
-.ar__sticky { position: sticky; top: calc(var(--header-h) + 1.04vw); }
+.ar__sticky { position: sticky; top: calc(var(--head-off) + 1.04vw); transition: top var(--head-move); }
 .ar-back {
     display: inline-flex;
     align-items: center;
@@ -254,13 +240,13 @@
     .ar-back:hover span::after { transform: scaleX(1); transform-origin: left center; }
 }
 
-.ar-toc { margin-top: 4.17vw; max-width: 19.8vw; }
+.ar-toc { margin-top: 4.17vw; max-width: calc(23.86 * var(--fs-small)); }
 .ar-toc__label {
     display: flex;
     align-items: center;
     gap: .42vw;
     margin-bottom: 1.04vw;
-    font-size: .83vw;
+    font-size: var(--fs-small);
     color: rgba(68, 68, 68, .46);
 }
 .ar-toc__label::before { content: ""; }
@@ -269,7 +255,7 @@
     position: relative;
     display: block;
     padding-left: 1.46vw;
-    font-size: .83vw;
+    font-size: var(--fs-small);
     line-height: 1.2;
     color: rgba(68, 68, 68, .32);
     transition: color .4s ease;
@@ -316,10 +302,11 @@
     overflow: hidden;
     background: #e6eceb;
 }
-.ar-cover__in { position: absolute; left: 0; right: 0; top: -6%; bottom: -6%; will-change: transform; }
+.ar-cover__in { position: absolute; left: 0; right: 0; top: -6%; bottom: -6%; overflow: hidden; will-change: transform, translate; }
 .ar-cover img { width: 100%; height: 100%; object-fit: cover; }
-.js .ar-cover img { transform: scale(1.14); }
-.js .ar-cover.is-in img { transform: none; transition: transform 2s var(--ease-expo) .15s; }
+/* фото остаётся на своём слое и после появления: иначе в конце анимации браузер перерисовывает его
+   в страницу, и оно моргает */
+.js .ar-cover img { transform: scale(1.14); will-change: transform, translate; }
 
 /* ---------- Текст ---------- */
 .ar-content {
@@ -362,29 +349,25 @@
     overflow: hidden;
     background: #e6eceb;
 }
+.ar-fig__in { overflow: hidden; }
 .ar-fig img { width: 100%; height: auto; }
-.js .ar-fig img { transform: scale(1.12); }
-.js .ar-fig.is-in img { transform: none; transition: transform 1.8s var(--ease-expo) .1s; }
-
-/* ---------- Материал Forbes: ссылка на полную версию ---------- */
-.ar-source {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    margin-top: 1.25vw;
-    padding: 1.04vw .83vw 1.04vw;
-    border-radius: .42vw;
-    background: #fff;
-}
-.ar-source__label { display: flex; align-items: center; gap: .42vw; font-size: .83vw; line-height: 1.2; color: rgba(68, 68, 68, .46); }
-.ar-source__title {
-    max-width: 30vw;
-    margin: 2.08vw 0 2.6vw;
-    font-size: 2.08vw;
-    line-height: .9;
-    letter-spacing: -.05em;
-    color: #444;
-}
+.js .ar-fig__in { will-change: translate; }
+.js .ar-fig img { transform: scale(1.12); will-change: transform, translate; }
+/* Появление фото в статье: кадр открывается снизу вверх. Окно (__in) поднимается на своё место, а картинка в нём
+   на столько же опускается и потому стоит. Двигаются только готовые слои: обрезка через clip-path заставляла браузер
+   перерисовывать большое фото в каждом кадре, и оно моргало. Старт — когда картинка загружена (is-loaded, blog.js) */
+.js .ar-cover[data-reveal="clip"]::after,
+.js .ar-fig[data-reveal="clip"]::after { content: none; }
+.js .ar-cover[data-reveal="clip"],
+.js .ar-fig[data-reveal="clip"] { background: none; }
+.js .ar-cover[data-reveal="clip"] .ar-cover__in,
+.js .ar-fig[data-reveal="clip"] .ar-fig__in { translate: 0 100%; }
+.js .ar-cover[data-reveal="clip"] img,
+.js .ar-fig[data-reveal="clip"] img { translate: 0 -100%; }
+.js .is-in.is-loaded > .ar-cover__in,
+.js .is-in.is-loaded > .ar-fig__in { translate: 0 0 !important; transition: translate 1.3s var(--ease-io) var(--d, 0s); }
+.js .is-in.is-loaded > .ar-cover__in img { translate: 0 0 !important; transform: none; transition: translate 1.3s var(--ease-io) var(--d, 0s), transform 2s var(--ease-expo) calc(var(--d, 0s) + .15s); }
+.js .is-in.is-loaded > .ar-fig__in img { translate: 0 0 !important; transform: none; transition: translate 1.3s var(--ease-io) var(--d, 0s), transform 1.8s var(--ease-expo) calc(var(--d, 0s) + .1s); }
 
 /* ---------- Полоса прогресса чтения (вставляет blog.js) ---------- */
 .rd-progress {
@@ -410,15 +393,14 @@
     .bl__grid { column-gap: 1.46vw; margin-top: 4.1vw; }
     .bl__side, .bl__main { padding-top: 1.17vw; }
     .bl-cats { gap: .73vw; }
-    .bl-cat { font-size: 1.17vw; }
-    .bl-cat::after { margin-left: .73vw; }
+    .bl-cat { font-size: var(--fs-small); }
     .bl-list { gap: 1.46vw; }
     .bl-card > a { --py: 1.46vw; --px: 1.17vw; border-radius: .59vw; }
-    .bl-card__chip { padding: .59vw; border-radius: .29vw; font-size: 1.17vw; }
+    .bl-card__chip { padding: .59vw; border-radius: .29vw; font-size: var(--fs-small); }
     .bl-card__title { margin-top: 2.93vw; font-size: 2.93vw; }
     .bl-card__txt { margin: 1.76vw 0 max(3.66vw, var(--fit, 0px)); }
     .bl-card__go svg { width: 1.55vw; height: 1.55vw; }
-    .bl-card__date { font-size: 1.17vw; }
+    .bl-card__date { font-size: var(--fs-small); }
 
     .ar__grid { column-gap: 1.46vw; }
     .ar__title { max-width: none; }
@@ -426,9 +408,9 @@
     .ar-back { gap: .66vw; }
     .ar-back svg { width: 1.76vw; height: 1.76vw; }
     .ar-toc { margin-top: 5.86vw; max-width: none; }
-    .ar-toc__label { gap: .59vw; margin-bottom: 1.46vw; font-size: 1.17vw; }
+    .ar-toc__label { gap: .59vw; margin-bottom: 1.46vw; font-size: var(--fs-small); }
     .ar-toc__list { gap: .88vw; }
-    .ar-toc__list a { padding-left: 2.05vw; font-size: 1.17vw; }
+    .ar-toc__list a { padding-left: 2.05vw; font-size: var(--fs-small); }
     .ar-share { gap: 1.17vw; }
     .ar-share a { width: 2.34vw; height: 2.34vw; }
     .ar-cover { margin-top: 2.93vw; aspect-ratio: 959 / 600; border-radius: .59vw; }
@@ -437,9 +419,6 @@
     .ar-sec__body { gap: 1.17vw; }
     .ar-quote { padding-left: 1.17vw; }
     .ar-fig { margin: 1.76vw 0; border-radius: .59vw; }
-    .ar-source { margin-top: 1.76vw; padding: 1.46vw 1.17vw; border-radius: .59vw; }
-    .ar-source__label { gap: .59vw; font-size: 1.17vw; }
-    .ar-source__title { max-width: 42vw; margin: 2.93vw 0 3.66vw; font-size: 2.93vw; }
 }
 
 @media (max-width: 1024px) {
@@ -452,7 +431,6 @@
     .bl__main { margin-top: 20px; }
     .bl-cats { position: static; gap: 10px; }
     .bl-cat { font-size: 16px; line-height: 1.3; }
-    .bl-cat::after { margin-left: 10px; }
     .bl-list { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .bl-card > a { --py: 20px; --px: 16px; border-radius: 8px; }
     .bl-card__chip { padding: 8px; border-radius: 4px; font-size: 14px; }
@@ -477,9 +455,6 @@
     .ar-sec__body { gap: 16px; }
     .ar-quote { padding-left: 16px; }
     .ar-fig { margin: 16px 0; border-radius: 8px; }
-    .ar-source { margin-top: 16px; padding: 20px 16px; border-radius: 8px; }
-    .ar-source__label { gap: 8px; font-size: 14px; }
-    .ar-source__title { max-width: 520px; margin: 24px 0 32px; font-size: 28px; }
 }
 
 @media (max-width: 600px) {
@@ -491,7 +466,7 @@
     .bl-list { gap: 12px; }
     .bl-card > a { --py: 12px; --px: 12px; }
     .bl-card__chip { font-size: 12px; line-height: 1.3; }
-    .bl-card__title { font-size: 18px; }
+    .bl-card__title { font-size: 20px; line-height: .9; letter-spacing: -.03em; }
     .bl-card__txt { margin: 12px 0 max(24px, var(--fit, 0px)); font-size: 14px; }
     .bl-card__date { font-size: 12px; }
 
@@ -501,14 +476,17 @@
     .ar-meta__time { grid-column: 1; grid-row: 2; }
     .ar-share { grid-column: 2; grid-row: 1 / 3; }
     .ar-share a { width: 24px; height: 24px; }
-    .ar-cover { aspect-ratio: 296 / 300; border-radius: 4px; }
-    .ar-sec__title { font-size: 20px; line-height: 1; letter-spacing: -.04em; }
+    .ar-cover { aspect-ratio: 416 / 300; border-radius: 4px; }
+    .ar-sec__title { font-size: 20px; line-height: 1; letter-spacing: -.03em; }
     .ar-fig { border-radius: 4px; }
-    .ar-source__title { font-size: 22px; line-height: 1; letter-spacing: -.04em; }
 }
+
+/* на телефонах и планшетах фото стоят: без параллакса */
+.is-touch .ar-cover__in { top: 0; bottom: 0; }
 
 @media (prefers-reduced-motion: reduce) {
     .js .ar-cover img, .js .ar-fig img { transform: none !important; }
+    .js .ar-cover__in, .js .ar-fig__in, .js .ar-cover img, .js .ar-fig img { translate: none !important; }
     .js .ar-quote::before { transform: none !important; }
     .rd-progress { transition: none; }
 }

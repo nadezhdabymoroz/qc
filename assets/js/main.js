@@ -20,6 +20,19 @@
         d.addEventListener('qc:ready', fn, { once: true });
     }
 
+    /* Текущая прокрутка. Читается один раз за кадр: каждое обращение к window.scrollY заставляет
+       браузер заново считать раскладку, если до этого в кадре что-то поменялось.
+       Где работает плавная прокрутка (Lenis), берём её значение — оно уже известно. */
+    // Первое чтение — при первом запросе, а не при загрузке скрипта: иначе браузер ради него
+    // раньше времени считает раскладку всей страницы (длинная задача на старте).
+    var scrollSaved = -1;
+    window.addEventListener('scroll', function () { if (!window.QC_LENIS) scrollSaved = window.scrollY; }, { passive: true });
+    window.QC_scroll = function () {
+        if (window.QC_LENIS) return window.QC_LENIS.animatedScroll;
+        if (scrollSaved < 0) scrollSaved = window.scrollY;
+        return scrollSaved;
+    };
+
     /* =====================================================
        ТИПОГРАФИКА
        Предлоги, союзы и числа не отрываются от следующего слова, в последней строке не остаётся
@@ -44,6 +57,14 @@
             if (!/@|:\/\//.test(s)) s = s.replace(/([0-9a-zа-яё])-(?=[0-9a-zа-яё])/gi, '$1' + WJ + '-' + WJ);
             return s;
         }
+        // Телефон и планшет: тире держится и за следующее слово, поэтому не висит ни в конце, ни в начале строки
+        var narrow = window.matchMedia('(max-width: 1024px)').matches;
+        function dash(s) {
+            s = s.replace(/(\d)([–—])(?=\d)/g, '$1' + WJ + '$2' + WJ); // «5–10 лет»
+            return s.replace(/(\S+)\u00a0([—–])[ \t\r\n]+(?=(\S+))/g, function (all, a, m, b) {
+                return a.split(NB).pop().length + b.split(NB)[0].length <= 26 ? a + NB + m + WJ + NB : all; // WJ: после тире браузер переносит строку даже перед неразрывным пробелом
+            });
+        }
         // два последних слова держим вместе; длинную пару в крупном заголовке не склеиваем — не влезет на телефон
         function tail(s, limit) {
             return s.replace(/(\S+)[ \t\r\n]+(\S+)(\s*)$/, function (all, a, b, end) {
@@ -56,6 +77,7 @@
             var host = node.parentElement;
             if (!/\S/.test(node.nodeValue) || !host || host.closest(SKIP)) continue;
             var text = glue(node.nodeValue);
+            if (narrow && !host.closest('h1,h2,h3')) text = dash(text);
             if (text !== node.nodeValue) node.nodeValue = text;
             var block = host.closest(BLOCK);
             if (block) last.set(block, node);
@@ -64,11 +86,13 @@
             if (block.textContent.trim().split(/\s+/).length < 4) return;
             // строки заголовка заданы вручную (.line): только браузер решает, переносить ли их на узком экране
             if (block.querySelector('.line') && !block.hasAttribute('data-split')) return;
+            // data-orphan: переносы как на исходном сайте, последнее слово может стоять в строке одно
+            if (block.hasAttribute('data-orphan')) return;
             var text = tail(n.nodeValue, /^H[12]$/.test(block.tagName) ? 18 : block.tagName === 'H3' ? 24 : 36);
             if (text !== n.nodeValue) n.nodeValue = text;
         });
         // вторая копия текста в «перекатах» берётся из атрибута: должна совпадать с первой
-        $$('[data-text]').forEach(function (el) { el.setAttribute('data-text', glue(el.getAttribute('data-text'))); });
+        $$('[data-text]').forEach(function (el) { el.setAttribute('data-text', el.classList.contains('link-roll') ? el.textContent : glue(el.getAttribute('data-text'))); });
     })();
 
     /* ---------- Ширина полосы прокрутки ----------
@@ -149,39 +173,32 @@
     }
 
     /* =====================================================
-       ПАРАЛЛАКС: видео за курсором + лёгкий уход при скролле
+       ГЛАВНЫЙ ЭКРАН: видео чуть двигается за курсором; при прокрутке ничего не сдвигается
        ===================================================== */
     (function parallax() {
         var media = $('#hero-media');
-        var title = $('.hero__title');
-        var hero = $('#hero');
-        if (!media || reduceMotion) return;
+        if (!media || reduceMotion || !finePointer) return;
 
-        var mx = 0, my = 0, cx = 0, cy = 0, sy = 0, raf = 0, ready = false;
+        var mx = 0, my = 0, cx = 0, cy = 0, raf = 0, ready = false;
 
         function loop() {
             raf = 0;
             cx += (mx - cx) * .06;
             cy += (my - cy) * .06;
-            var scroll = Math.min(sy / hero.offsetHeight, 1);
             // translate внутреннего контейнера; scale прелоадер-анимации живёт в CSS на том же элементе,
             // поэтому параллакс пишем через переменные и отдельный transform у дочерних слоёв
             media.style.setProperty('--px', (cx * 14).toFixed(2) + 'px');
-            media.style.setProperty('--py', (cy * 10 + scroll * 90).toFixed(2) + 'px');
-            if (title) title.style.transform = 'translate3d(0,' + (scroll * -60).toFixed(2) + 'px,0)';
+            media.style.setProperty('--py', (cy * 10).toFixed(2) + 'px');
             if (Math.abs(mx - cx) > .001 || Math.abs(my - cy) > .001) raf = requestAnimationFrame(loop);
         }
         // когда первый экран прокручен, параллакс не считаем: его всё равно не видно
-        function kick() { if (!raf && ready && sy < window.innerHeight + 200) raf = requestAnimationFrame(loop); }
+        function kick() { if (!raf && ready && window.QC_scroll() < window.innerHeight + 200) raf = requestAnimationFrame(loop); }
 
-        if (finePointer) {
-            window.addEventListener('pointermove', function (e) {
-                mx = (e.clientX / window.innerWidth - .5) * -1;
-                my = (e.clientY / window.innerHeight - .5) * -1;
-                kick();
-            }, { passive: true });
-        }
-        window.addEventListener('scroll', function () { sy = window.scrollY; kick(); }, { passive: true });
+        window.addEventListener('pointermove', function (e) {
+            mx = (e.clientX / window.innerWidth - .5) * -1;
+            my = (e.clientY / window.innerHeight - .5) * -1;
+            kick();
+        }, { passive: true });
         onReady(function () { ready = true; kick(); });
     })();
 
@@ -207,11 +224,12 @@
             maxY = html.scrollHeight - window.innerHeight;
         }
         // без «резинки» на краях страницы (iOS)
-        function scrollPos() { return Math.max(0, Math.min(window.scrollY, maxY)); }
+        function scrollPos() { return Math.max(0, Math.min(window.QC_scroll(), maxY)); }
         function setHidden(v) {
             if (v === hidden) return;
             hidden = v;
             header.classList.toggle('is-hidden', v);
+            html.classList.toggle('is-head-hidden', v); // липкие блоки под шапкой поднимаются вместе с ней (--head-off в style.css)
         }
         // открыто меню — шапка остаётся на месте
         function held() { return html.classList.contains('is-menu-open') || !!$('[data-dropdown].is-open', header); }
@@ -233,14 +251,17 @@
         }
         function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
         // высота страницы изменилась (раскрыли вопрос, сменили фильтр): это не прокрутка, путь считаем заново
-        function relayout() { measure(); edge = scrollPos(); onScroll(); }
+        // Первый замер делает ResizeObserver: он срабатывает сразу после первой раскладки, до отрисовки кадра,
+        // поэтому классы шапки стоят уже на первом кадре. Замер при загрузке скрипта заставил бы браузер
+        // считать раскладку всей страницы раньше времени (длинная задача на старте).
+        var first = true;
+        function relayout() { measure(); edge = scrollPos(); if (first) { first = false; update(); } else onScroll(); }
 
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', relayout);
-        if ('ResizeObserver' in window) new ResizeObserver(relayout).observe(d.body);
+        if ('ResizeObserver' in window) new ResizeObserver(relayout).observe(d.body); else relayout();
         // переход в спрятанную шапку с клавиатуры
         header.addEventListener('focusin', function () { edge = scrollPos(); setHidden(false); });
-        measure(); update();
         onReady(function () { started = true; relayout(); });
     })();
 
@@ -265,20 +286,124 @@
     });
 
     /* =====================================================
+       ФИГУРЫ В КАРТОЧКАХ МЕНЮ «УСЛУГИ»: стоят, пока на карточку не навели,
+       потом двигаются шагами, как на страницах услуг
+       ===================================================== */
+    (function menuFigures() {
+        function bezier(x1, y1, x2, y2) {
+            function at(a, b, t) { var u = 1 - t; return 3 * u * u * t * a + 3 * u * t * t * b + t * t * t; }
+            return function (x) {
+                if (x <= 0) return 0; if (x >= 1) return 1;
+                var lo = 0, hi = 1, t = x;
+                for (var i = 0; i < 20; i++) { if (at(x1, x2, t) < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+                return at(y1, y2, t);
+            };
+        }
+        var EASE = bezier(.55, -.01, .19, 1);
+        // точка на ломаной: f — доля пути от 0 до 1
+        function along(p, f) {
+            var L = [], sum = 0, i;
+            for (i = 1; i < p.length; i++) { L.push(Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); sum += L[i - 1]; }
+            var s = f * sum;
+            for (i = 0; i < L.length - 1 && s > L[i]; i++) s -= L[i];
+            var k = Math.min(1, s / L[i]);
+            return [p[i][0] + (p[i + 1][0] - p[i][0]) * k, p[i][1] + (p[i + 1][1] - p[i][1]) * k];
+        }
+        function put(g, p) { g.setAttribute('transform', 'translate(' + p[0].toFixed(2) + ' ' + p[1].toFixed(2) + ')'); }
+        function rot(g, a) { g.setAttribute('transform', 'rotate(' + a.toFixed(2) + ' 173 173)'); }
+        var SQ = [[118, 118], [228, 118], [228, 228], [118, 228]];
+        var CELLS = [ // левая верхняя → правая нижняя → центр → левая верхняя
+            [[77, 77], [173, 77], [173, 173], [269, 173], [269, 269]],
+            [[269, 269], [173, 269], [173, 173]],
+            [[173, 173], [77, 173], [77, 77]]
+        ];
+        var MOVE = {
+            hex: { time: 1300, go: function (o, k, e) { rot(o.rot, 60 * (k + e)); } },
+            orbit: { time: 1500, go: function (o, k, e) { rot(o.rot, 90 * (k + e)); } },
+            sq2: { time: 1100, go: function (o, k, e) { o.balls.forEach(function (b, i) { var s = (i ? 3 : 1) + k; put(b, along([SQ[s % 4], SQ[(s + 1) % 4]], e)); }); } },
+            sq3: { time: 1500, go: function (o, k, e) { o.balls.forEach(function (b, i) { put(b, along(CELLS[([0, 2, 1][i] + k) % 3], e)); }); } }
+        };
+        var PAUSE = 350, calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!calm) Array.prototype.forEach.call(d.querySelectorAll('.dropdown__card'), function (card) {
+            var m = MOVE[card.getAttribute('data-ico')], k = 0, over = false, busy = false, t0 = 0;
+            var o = { rot: card.querySelector('[data-rot]'), balls: Array.prototype.slice.call(card.querySelectorAll('[data-ball]')) };
+            function frame(now) {
+                var t = now - t0;
+                m.go(o, k, EASE(t / m.time));
+                if (t < m.time) { requestAnimationFrame(frame); return; }
+                k++; // шаг всегда доводится до конца, даже если курсор уже ушёл
+                setTimeout(function () { busy = false; start(); }, PAUSE);
+            }
+            function start() { if (!over || busy) return; busy = true; requestAnimationFrame(function (now) { t0 = now; frame(now); }); }
+            card.addEventListener('pointerenter', function () { over = true; start(); });
+            card.addEventListener('pointerleave', function () { over = false; });
+        });
+    })();
+
+    /* =====================================================
        МОБИЛЬНОЕ МЕНЮ
        ===================================================== */
     (function mobileMenu() {
         var btn = $('.header__burger');
         var menu = $('#mobile-menu');
         if (!btn || !menu) return;
+        // оба слова лежат друг под другом, прокручивает их CSS (см. .header__burger-txt)
+        var words = html.lang === 'en' ? ['menu', 'close'] : ['меню', 'закрыть'];
+        var txt = $('.header__burger-txt', btn);
+        txt.setAttribute('aria-hidden', 'true');
+        txt.innerHTML = '<span>' + words[0] + '</span><span>' + words[1] + '</span>';
+        btn.setAttribute('aria-label', words[0]);
+        function measure() {
+            var a = Math.ceil(txt.children[0].getBoundingClientRect().width), b = Math.ceil(txt.children[1].getBoundingClientRect().width), max = Math.max(a, b);
+            if (!max) return; // большой экран: кнопки нет
+            btn.style.setProperty('--bw', max + 'px');
+            btn.style.setProperty('--m', (max - a) + 'px'); // короткое слово стоит у правого края
+            btn.style.setProperty('--c', (max - b) + 'px');
+        }
+        // первый замер делает ResizeObserver (сразу после первой раскладки, до отрисовки кадра);
+        // замер при загрузке скрипта заставил бы браузер раньше времени считать раскладку всей страницы
+        if (!window.ResizeObserver) measure();
+        // ширина слов меняется, когда догружается шрифт (fonts.ready может сработать раньше него)
+        // или кнопка появляется на узком экране: перемеряем, иначе слово срезается
+        if (window.ResizeObserver) {
+            var ro = new ResizeObserver(measure);
+            ro.observe(txt.children[0]); ro.observe(txt.children[1]);
+        } else {
+            if (d.fonts && d.fonts.ready) d.fonts.ready.then(measure);
+            window.addEventListener('resize', measure);
+        }
+        // «Услуги»: раскрывающийся список; стрелки и фигуры карточек те же, что в выпадающем меню шапки
+        var group = $('.mobile-menu__group', menu), more = $('.mobile-menu__more', menu);
+        function unfold(open) {
+            group.classList.toggle('is-open', open);
+            more.setAttribute('aria-expanded', String(open));
+        }
+        $$('.mobile-menu__card', menu).forEach(function (card) {
+            var src = $('.dropdown__card[href="' + card.getAttribute('href') + '"]');
+            if (src) $$('svg', src).forEach(function (s) { card.appendChild(s.cloneNode(true)); });
+        });
+        more.addEventListener('click', function (e) {
+            unfold(!group.classList.contains('is-open'));
+            if (e.detail) more.blur(); // рамка нужна только при выборе с клавиатуры, как у кнопки меню
+        });
+        var closing = 0;
         function set(open) {
+            if (open) unfold(false); // меню всегда открывается со свёрнутыми услугами
+            if (!open && html.classList.contains('is-menu-open')) {
+                html.classList.add('is-menu-closing'); clearTimeout(closing);
+                closing = setTimeout(function () { html.classList.remove('is-menu-closing'); }, 900);
+            }
+            if (open) html.classList.remove('is-menu-closing');
             html.classList.toggle('is-menu-open', open);
             btn.setAttribute('aria-expanded', String(open));
             menu.setAttribute('aria-hidden', String(!open));
             d.body.style.overflow = open ? 'hidden' : '';
-            $('.header__burger-txt', btn).textContent = html.lang === 'en' ? (open ? 'close' : 'menu') : (open ? 'закрыть' : 'меню');
+            btn.setAttribute('aria-label', words[open ? 1 : 0]);
         }
-        btn.addEventListener('click', function () { set(!html.classList.contains('is-menu-open')); });
+        btn.addEventListener('click', function (e) {
+            set(!html.classList.contains('is-menu-open'));
+            if (e.detail) btn.blur(); // нажали пальцем или мышью: рамка нужна только при выборе с клавиатуры
+        });
         d.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
         $$('a', menu).forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
         window.addEventListener('resize', function () { if (window.innerWidth > 1024) set(false); });
@@ -291,7 +416,7 @@
        ===================================================== */
     (function buttons() {
         if (!finePointer) return;
-        var all = '.btn-pill, .round-btn, .modal__close, .header__logo';
+        var all = '.btn-pill, .round-btn, .modal__close, .header__logo, .footer__brand';
 
         function addFill(btn) {
             var fill = d.createElement('span');
@@ -310,16 +435,18 @@
             var b = btn.getBoundingClientRect(), bw = btn.clientWidth, bh = btn.clientHeight;
             var x = e ? Math.min(Math.max(e.clientX - b.left - btn.clientLeft, 0), bw) : bw / 2;
             var y = e ? Math.min(Math.max(e.clientY - b.top - btn.clientTop, 0), bh) : bh / 2;
-            var r = Math.ceil(Math.sqrt(Math.pow(Math.max(x, bw - x), 2) + Math.pow(Math.max(y, bh - y), 2))) + 3;
-            var s = fill.style;
+            var r = Math.ceil(Math.sqrt(Math.pow(Math.max(x, bw - x), 2) + Math.pow(Math.max(y, bh - y), 2))) + 5; // запас на подложку за краем кнопки (--bleed)
+            var s = (btn.matches('.footer__brand') ? btn : fill).style; // у названия в подвале круг общий для двух слоёв, см. style.css
             s.setProperty('--fx', x.toFixed(1) + 'px');
             s.setProperty('--fy', y.toFixed(1) + 'px');
             s.setProperty('--fr', r + 'px');
             s.transition = 'none';
             s.setProperty('--fo', open ? 1 : 0);
+            s.visibility = 'visible'; // иначе без перехода слой сразу спрячется и сжатия не будет видно
             void getComputedStyle(fill).getPropertyValue('--fo'); // фиксируем старт перехода
             s.transition = '';
             s.removeProperty('--fo');
+            s.removeProperty('visibility');
         }
         function bindFill(btn) {
             var fill = addFill(btn);

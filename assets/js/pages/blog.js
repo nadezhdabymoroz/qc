@@ -5,8 +5,6 @@
      с нуля; рубрика сохраняется в адресе (?cat=…)
    — статья: полоса прогресса чтения, оглавление с подсветкой
      текущего раздела, параллакс обложки, ссылки «поделиться»
-   — заголовки с [data-split] режутся на строки по ширине экрана,
-     чтобы появляться по строкам (data-reveal="lines" из sections.js)
    Анимации — только transform/opacity; циклы rAF — пока блок виден.
    ========================================================= */
 (function () {
@@ -18,40 +16,9 @@
     function $(s, c) { return (c || d).querySelector(s); }
     function $$(s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); }
     function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
-    function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
     function plural(n, one, few, many) {
         var a = n % 10, b = n % 100;
         return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
-    }
-
-    /* =====================================================
-       ЗАГОЛОВКИ ПО СТРОКАМ
-       В разметке весь заголовок лежит в одной маске .line (без JS и до
-       нарезки он просто виден/скрыт целиком). Здесь он режется на
-       настоящие строки; при смене ширины — заново.
-       ===================================================== */
-    var splitEls = $$('[data-split]');
-    splitEls.forEach(function (el) { el.setAttribute('data-text', el.textContent.replace(/[ \t\n\r]+/g, ' ').trim()); });
-    function splitLines(el) {
-        var words = el.getAttribute('data-text').split(' ');
-        el.innerHTML = words.map(function (x) { return '<span class="sw">' + esc(x) + '</span>'; }).join(' ');
-        var lines = [], top = null;
-        $$('.sw', el).forEach(function (s) {
-            var t = s.offsetTop;
-            if (top === null || Math.abs(t - top) > 3) { lines.push([]); top = t; }
-            lines[lines.length - 1].push(s.textContent);
-        });
-        el.innerHTML = lines.map(function (l) { return '<span class="line"><span>' + esc(l.join(' ')) + '</span></span>'; }).join('');
-    }
-    function splitAll() { splitEls.forEach(splitLines); }
-    if (splitEls.length) {
-        (d.fonts && d.fonts.ready ? d.fonts.ready : Promise.resolve()).then(splitAll);
-        var lastW = w.innerWidth, st = 0;
-        w.addEventListener('resize', function () {
-            if (w.innerWidth === lastW) return; // на телефонах resize приходит и от панели браузера
-            lastW = w.innerWidth;
-            clearTimeout(st); st = setTimeout(splitAll, 150);
-        });
     }
 
     /* =====================================================
@@ -180,7 +147,7 @@
         }
         w.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
         w.addEventListener('resize', update);
-        update();
+        requestAnimationFrame(update); // не при запуске скрипта: замер заставил бы браузер лишний раз считать раскладку
 
         links.forEach(function (a) {
             a.addEventListener('click', function (e) {
@@ -196,7 +163,7 @@
 
         // ---------- параллакс обложки (только пока она на экране) ----------
         var cover = $('.ar-cover__in', art);
-        if (cover && !reduce && 'IntersectionObserver' in w) {
+        if (cover && !reduce && !d.documentElement.classList.contains('is-touch') && 'IntersectionObserver' in w) {
             var on = false, raf = 0;
             var tick = function () {
                 raf = 0;
@@ -206,8 +173,26 @@
             };
             var kick = function () { if (on && !raf) raf = requestAnimationFrame(tick); };
             new IntersectionObserver(function (e) { on = e[0].isIntersecting; kick(); }).observe(cover.parentNode);
-            w.addEventListener('scroll', kick, { passive: true });
+            // в том же кадре, что и плавная прокрутка: иначе фото отстаёт на кадр и дрожит
+            if (w.QC_LENIS) w.QC_LENIS.on('scroll', function () { if (on) tick(); });
+            else w.addEventListener('scroll', kick, { passive: true });
             w.addEventListener('resize', kick);
         }
+
+        // ---------- фото статьи открываются, только когда картинка готова ----------
+        // Отложенная загрузка не успевала к началу появления: обрезка проходила по пустому месту,
+        // а фото потом выскакивало целиком. Теперь появление ждёт загрузки (is-loaded, blog.css),
+        // а сами картинки начинают грузиться в фоне сразу после загрузки страницы.
+        var figs = $$('.ar-cover[data-reveal="clip"], .ar-fig[data-reveal="clip"]', art);
+        figs.forEach(function (f) {
+            var img = $('img', f);
+            if (!img) return;
+            var ok = function () { img.decoding = 'sync'; f.classList.add('is-loaded'); }; // sync: при перерисовке фото не пропадает на время повторного чтения
+            var ready = function () { (img.decode ? img.decode() : Promise.resolve()).then(ok, ok); };
+            if (img.complete && img.naturalWidth) ready();
+            else { img.addEventListener('load', ready, { once: true }); img.addEventListener('error', ok, { once: true }); }
+        });
+        var eager = function () { figs.forEach(function (f) { var img = $('img', f); if (img && img.loading === 'lazy') img.loading = 'eager'; }); };
+        if (d.readyState === 'complete') eager(); else w.addEventListener('load', eager, { once: true });
     })();
 })();

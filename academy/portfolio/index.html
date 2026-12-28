@@ -10,33 +10,39 @@
 
     <!-- Превью ссылки в мессенджерах и соцсетях; на остальные страницы свои значения ставит build-pages.py,
          картинки рисует tools/make-previews.mjs -->
-    <link rel="canonical" href="https://nadezhdabymoroz.github.io/qc/academy/portfolio/">
-    <link rel="alternate" hreflang="ru" href="https://qc.kz/academy/portfolio/">
-    <link rel="alternate" hreflang="en" href="https://qc.kz/en/academy/portfolio/">
-    <link rel="alternate" hreflang="x-default" href="https://qc.kz/academy/portfolio/">
+    <link rel="canonical" href="https://qc.moroz-case.com/academy/portfolio/">
+    <link rel="alternate" hreflang="ru" href="https://qc.moroz-case.com/academy/portfolio/">
+    <link rel="alternate" hreflang="en" href="https://qc.moroz-case.com/en/academy/portfolio/">
+    <link rel="alternate" hreflang="x-default" href="https://qc.moroz-case.com/academy/portfolio/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Quantum Capital">
     <meta property="og:locale" content="ru_RU">
-    <meta property="og:url" content="https://nadezhdabymoroz.github.io/qc/academy/portfolio/">
-    <meta property="og:title" content="Что нужно знать инвестору для формирования и управления портфелем">
+    <meta property="og:url" content="https://qc.moroz-case.com/academy/portfolio/">
+    <meta property="og:title" content="Что знать инвестору о формировании и управлении портфелем">
     <meta property="og:description" content="Курс Академии Quantum Capital: как избежать ошибок начинающих инвесторов, оценивать рынок, собирать портфель и управлять рисками">
-    <meta property="og:image" content="https://nadezhdabymoroz.github.io/qc/assets/img/preview/academy-portfolio.jpg">
+    <meta property="og:image" content="https://qc.moroz-case.com/assets/img/preview/academy-portfolio.jpg?v=1798298584">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" href="https://qc.kz/wp-content/themes/quantum/img/logo.ico" type="image/x-icon">
+    <!-- Данные о компании для поисковиков и ИИ-ассистентов (schema.org) -->
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FinancialService","@id":"https://qc.moroz-case.com/#org","name":"Quantum Capital","url":"https://qc.moroz-case.com/","image":"https://qc.moroz-case.com/assets/img/preview/home.jpg","email":"info@qc.example","telephone":"+77000000000","address":[{"@type":"PostalAddress","streetAddress":"Lazurny Ave 12/4, office 305","addressLocality":"Astana","addressCountry":"KZ"},{"@type":"PostalAddress","streetAddress":"Oblachnaya St 5/3, floor 4, office 17","addressLocality":"Almaty","addressCountry":"KZ"}]},{"@type":"WebSite","@id":"https://qc.moroz-case.com/#site","url":"https://qc.moroz-case.com/","name":"Quantum Capital","inLanguage":["ru","en"],"publisher":{"@id":"https://qc.moroz-case.com/#org"}}]}</script>
+    <link rel="icon" href="/qc/assets/img/favicon.ico" type="image/x-icon">
 
-    <!-- Шрифт: подключается неблокирующе, прелоадер от него не зависит -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap" media="print" onload="this.media='all'">
+    <!-- Шрифт со своего сервера (описание — в начале style.css): латиницу и кириллицу качаем сразу,
+         не дожидаясь стилей. Текст не ждёт шрифт (font-display: swap), прелоадер от него не зависит -->
+    <link rel="preload" as="font" type="font/woff2" href="/qc/assets/fonts/inter-tight-latin.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="/qc/assets/fonts/inter-tight-cyrillic.woff2" crossorigin>
 
     <script>
         /* Ставится до первой отрисовки: включает стартовые состояния анимаций.
            is-repeat — сайт в этой вкладке уже открывали: прелоадера нет, страница проявляется */
         (function (h) {
             h.className = h.className.replace('no-js', 'js is-loading');
+            // телефон или планшет: фото стоят на месте, без параллакса (iPad называет себя Mac)
+            try { if (matchMedia('(hover: none), (pointer: coarse)').matches || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) h.classList.add('is-touch'); } catch (e) {}
             try { if (sessionStorage.getItem('qc-preloader') === '1') h.classList.add('is-repeat'); } catch (e) {}
+            // все стили страницы пришли (их onload вызывает QC_css) — страницу можно рисовать под прелоадером
+            window.QC_css = function () { if (!document.querySelector('link[data-preload][media=print]')) h.classList.add('is-css'); };
         })(document.documentElement);
     </script>
 
@@ -46,11 +52,21 @@
         .no-js .preloader,.is-done .preloader,.is-repeat .preloader{display:none}
         /* переход между страницами: прежняя гаснет (is-away ставит main.js), новая проявляется */
         html{background:#f4f4f4}
-        .is-repeat body{opacity:0}
-        .is-repeat.is-ready body{opacity:1;transition:opacity .6s cubic-bezier(.4,0,.2,1)}
+        /* гаснет и проявляется накладка цвета фона, а не сама страница: от прозрачности на body
+           фото и видео перерисовывались в конце перехода и моргали */
+        .is-repeat body::before,.is-away body::before{content:"";position:fixed;inset:0;z-index:9990;background:#f4f4f4;pointer-events:none}
+        .is-repeat.is-ready body::before{opacity:0;visibility:hidden;transition:opacity .6s cubic-bezier(.4,0,.2,1),visibility 0s .6s}
         /* форма и меню скрыты ещё до загрузки style.css: иначе после неё они на глазах «закрываются» при каждом переходе */
         .modal,.mobile-menu,.dropdown{visibility:hidden}
-        html.is-away body{opacity:0!important;pointer-events:none;transition:opacity .35s cubic-bezier(.4,0,.2,1)!important}
+        /* пока не пришёл style.css, страница под прелоадером скрыта: иначе она перестраивается из «голой» разметки
+           и браузер считает это сдвигом всей страницы (CLS). is-css ставит onload у style.css ниже — страница
+           рисуется под шторками уже со стилями, как и раньше. display:none — браузер не тратит время на раскладку
+           «голой» страницы, которую всё равно никто не видит, и не качает раньше времени картинки с loading=lazy */
+        .js:not(.is-css) body{visibility:hidden}.js:not(.is-css) .preloader{visibility:visible}
+        .js:not(.is-css) body>:not(.preloader){display:none}
+        html.is-away body{pointer-events:none}
+        html.is-away body::before{opacity:1!important;visibility:visible!important;animation:qc-away .35s cubic-bezier(.4,0,.2,1);transition:none!important}
+        @keyframes qc-away{from{opacity:0}}
         .preloader__curtains{position:absolute;inset:0;display:flex;margin:0;padding:0;list-style:none}
         .preloader__curtain{flex:1 1 20%;height:100%;background:#f4f4f4;margin-right:-1px;transform:translate3d(0,0,0);transition:transform .95s cubic-bezier(.77,0,.18,1)}
         .preloader__curtain:nth-child(5){transition-delay:0s}
@@ -65,20 +81,25 @@
         .preloader__counter{position:absolute;left:2.08vw;bottom:1.56vw;display:flex;margin:0;font:400 9.375vw/.9 "Inter Tight",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#02726e 0,#003c3a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-right:.03em}
         .preloader__stage{transition:opacity .45s ease}
         .preloader__stage.is-out{opacity:0}
-        @media (max-width:767px){.preloader__counter{left:12px;bottom:16px;font-size:24vw}}
+        /* размеры и отступы счётчика — по ступеням исходного сайта; точки под те же ступени — в resize() ниже */
+        @media (max-width:1366px){.preloader__counter{left:2.93vw;bottom:2.34vw;font-size:8.78vw;letter-spacing:-.03em}}
+        @media (max-width:1024px){.preloader__counter{left:20px;bottom:32px;font-size:10.42vw}}
+        @media (max-width:479px){.preloader__counter{left:12px;bottom:120px;font-size:18.75vw}}
     </style>
 
     <!-- Основные стили не блокируют первый кадр: прелоадер появляется сразу, а скрывается только после их загрузки -->
-    <link rel="stylesheet" href="/qc/assets/css/style.css?v=1797251196" media="print" onload="this.media='all';this.setAttribute('data-loaded','')" data-preload>
-    <noscript><link rel="stylesheet" href="/qc/assets/css/style.css?v=1797251196"></noscript>
+    <link rel="stylesheet" href="/qc/assets/css/style.css?v=1798298785" media="print" onload="this.media='all';this.setAttribute('data-loaded','');QC_css()" data-preload>
+    <noscript><link rel="stylesheet" href="/qc/assets/css/style.css?v=1798298785"></noscript>
     <!-- страница по ссылке подгружается при наведении: переход без ожидания -->
     <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
     <script src="/qc/assets/js/vendor/lenis.min.js?v=1797002964" defer></script>
-    <script src="/qc/assets/js/main.js?v=1797246481" defer></script>
-    <script src="/qc/assets/js/sections.js?v=1797241394" defer></script>
-    <link rel="stylesheet" href="/qc/assets/css/pages/academy.css?v=1797074399" media="print" onload="this.media='all';this.setAttribute('data-loaded','')" data-preload>
-    <noscript><link rel="stylesheet" href="/qc/assets/css/pages/academy.css?v=1797074399"></noscript>
-    <script src="/qc/assets/js/pages/academy.js?v=1797068104" defer></script>
+    <script src="/qc/assets/js/main.js?v=1798298634" defer></script>
+    <script src="/qc/assets/js/sections.js?v=1798298634" defer></script>
+    <link rel="stylesheet" href="/qc/assets/css/pages/academy.css?v=1798298785" media="print" onload="this.media='all';this.setAttribute('data-loaded','');QC_css()" data-preload>
+    <noscript><link rel="stylesheet" href="/qc/assets/css/pages/academy.css?v=1798298785"></noscript>
+    <script src="/qc/assets/js/pages/academy.js?v=1798202354" defer></script>
+    <script type="importmap">{ "imports": { "three": "/qc/assets/js/vendor/three/three.module.min.js" } }</script>
+    <script type="module" src="/qc/assets/js/ac-globe-3d.js?v=1798206254"></script>
 </head>
 
 <body>
@@ -139,6 +160,63 @@
             if (timeout) setTimeout(finish, timeout);
             return finish;
         }
+        /* ---------- Прогрев видеокарты ----------
+           Для каждого вида рисования (маска, размытие, скруглённое фото, градиентная линия) видеокарта при первой
+           встрече готовит отдельную программу, до 100 мс каждая. Чтобы это не случалось рывком во время прокрутки,
+           пока страница закрыта, рисуем невидимые образцы того, что на ней есть. Готовые программы браузер хранит
+           сам, поэтому каждый вид нужен один раз за визит. Вызывается в конце <body>, когда разметка уже прочитана.
+           Новый вид рисования на сайте — добавить сюда строку: признак на странице и образец. */
+        w.QC_warm = function () {
+            var fin = warmDone; warmDone = null;
+            if (!fin) return;
+            var was = '', now1 = [], html1 = '', G = 'linear-gradient(180deg,#02726e,#003c3a)';
+            try { was = sessionStorage.getItem('qc-warm') || ''; } catch (e) {}
+            var SRC = '<img alt="" width="90" height="70" src="data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAwBACdASpAAEAAPzmYvli+vacjqhZpc9AnCWkAAB71QFDt+i+O26g9dgAA/tjuYjtefb57VWOHeJKbFYJH+rjAAAA=" style="';
+            var LINE = '<path d="M9 9C60 2 80 90 150 60S200 20 190 110" fill="none" ';
+            var GRAD = '<defs><linearGradient id="warm-g" x2="0" y2="120" gradientUnits="userSpaceOnUse"><stop stop-color="#02726e"/><stop offset="1" stop-color="#003c3a"/></linearGradient></defs>';
+            function clip(inner, css) { return '<span style="display:inline-block;overflow:hidden;width:90px;height:70px;' + (css || '') + '">' + inner + '</span>'; }
+            function blur() { // размытие в движении у счётчиков (motionBlur в sections.js)
+                return [1, 2, 3.5, 5].map(function (s, i) {
+                    return '<svg width="0" height="0" style="position:absolute"><filter id="warm-b' + i + '" x="-5%" y="-25%" width="110%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 ' + s + '"/></filter></svg>' +
+                        '<b style="display:inline-block;font-weight:400;font-size:' + (i % 2 ? 108 : 180) + 'px;line-height:.9;padding-right:.05em;margin-right:-.05em;background:' + G + ';-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:url(#warm-b' + i + ')">5</b>';
+                }).join('');
+            }
+            [
+                ['text', 'main', function () { return '<svg width="30" height="30"><circle cx="15" cy="15" r="9.3"/><path d="M2 3L9 20L20 6" fill="none" stroke="#444"/></svg>' + clip('Аа', 'border-radius:14px'); }],
+                ['photo', 'main img', function () { return SRC + 'border-radius:12px">' + clip(SRC + 'transform:scale(1.07)">'); }],
+                ['news', '.news__img', function () { return clip(SRC + 'transform:scale(1.07)">', 'border-radius:14px') + clip(SRC + 'border-radius:14px;transform:translate(6.4px,5.3px)">', 'border-radius:14px'); }],
+                ['gray', '.team__photo, .ac-exp__photo', function () { return SRC + 'border-radius:12px;filter:grayscale(.4)">' + clip(SRC + 'transform:scale(1.07) translate(.3px,.4px);filter:grayscale(.35)">', 'border-radius:14px;transform:scale(.97)'); }],
+                ['form', 'main form', function () { return '<svg width="200" height="120" style="border-radius:14px;overflow:hidden">' + LINE + 'stroke="#02726e" stroke-width="1.6"/></svg>' +
+                    clip('<i style="display:block;width:80px;height:50px;border:1px solid #444;border-radius:10px;background:#f4f4f4">Аа</i>', 'border-radius:10px'); }],
+                ['line', '.fig, .ac-globe', function () { return '<svg width="200" height="120">' + GRAD + LINE + 'stroke="url(#warm-g)" stroke-width="2.4" stroke-dasharray="3 9"/></svg>'; }],
+                ['mask', '.pr-chart', function () { return '<svg width="219.4" height="139.3" viewBox="0 0 219 139" style="position:absolute;left:.4px;top:.3px">' + GRAD + '<mask id="warm-m" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="120">' + LINE + 'stroke="#fff" stroke-width="8"/></mask>' +
+                    '<g mask="url(#warm-m)">' + LINE + 'stroke="url(#warm-g)" stroke-width="2"/><path d="M180 100L190 110L200 100" fill="none" stroke="#003c3a"/></g></svg>'; }],
+                ['bars', '.ml-chart', function () { return '<svg width="200" height="120">' + GRAD + LINE + 'stroke="url(#warm-g)" stroke-opacity=".5"/></svg>'; }],
+                ['bar', '.ml-chart', function () { return '<svg width="20" height="140">' + GRAD + '<path d="M9.5 130V9" fill="none" stroke="url(#warm-g)" stroke-opacity=".5" shape-rendering="crispEdges"/></svg>'; }],
+                ['soft', '.partners', function () { return '<span style="display:inline-block;width:200px;height:140px;background:radial-gradient(#fff,#ddd)"></span>' + clip('<i style="display:block;width:70px;height:50px;background:#02726e;transform:translate(.4px,.3px)"></i>', 'border-radius:14px'); }],
+                ['blur', '.stat__num', blur]
+            ].forEach(function (x) {
+                if (was.indexOf(x[0] + ';') >= 0 || !d.querySelector(x[1])) return;
+                var k = now1.push(x[0]) - 1; // каждый образец — отдельный слой, как на странице
+                html1 += '<div style="position:absolute;left:' + (k % 3) * 500 + 'px;top:' + (k / 3 | 0) * 230 + 'px;width:480px;height:220px;will-change:transform">' + x[2]() + '</div>';
+            });
+            if (!now1.length || reduce) { fin(); return; }
+            var box = d.createElement('div');
+            box.setAttribute('aria-hidden', 'true');
+            box.style.cssText = 'position:fixed;inset:0;overflow:hidden;opacity:.004;z-index:10001;pointer-events:none;font:400 20px/1.2 Arial,sans-serif;color:#444';
+            box.innerHTML = html1;
+            html.appendChild(box); // не в <body>: при переходе между страницами он прозрачный и не рисуется
+            var left = 3;
+            (function wait() { // следующие кадры придут, когда видеокарта всё подготовит
+                if (left--) { w.requestAnimationFrame(wait); return; }
+                box.parentNode && box.parentNode.removeChild(box);
+                try { sessionStorage.setItem('qc-warm', was + now1.join(';') + ';'); } catch (e) {}
+                fin();
+            })();
+        };
+
+        var begin = function () {}; // запуск анимации прелоадера
+        var warmTask = task(1, 1500, 'warm'), warmDone = function () { warmTask(); begin(); };
         var domDone = task(2, 0, 'dom');
         function onReady() {
             domDone();
@@ -171,6 +249,7 @@
         }
         // страница открыта: запускаем её анимации
         function open() {
+            html.classList.add('is-css'); // на случай, если какой-то файл стилей не загрузился
             html.classList.remove('is-loading');
             html.classList.add('is-ready');
             w.QC_READY = true;
@@ -220,17 +299,24 @@
             size = r.width;
             cv.width = Math.round(r.width * DPR);
             cv.height = Math.round(r.height * DPR);
-            // шаг сетки как в видео: ~37px на 1920, не мельче 18px на телефонах
-            step = Math.max(18, Math.min(44, w.innerWidth * .019));
+            // шаг сетки: на компьютере как в видео, ~37px на 1920. На ноутбуке, планшете и телефоне — как на исходном сайте:
+            // там сторона анимации 51,24, 70 и 100% ширины экрана, а шаг точек — .062 этой стороны
+            var vw = w.innerWidth;
+            step = vw > 1366 ? Math.min(44, vw * .019) : vw * (vw > 1024 ? .5124 : vw > 479 ? .7 : 1) * .062;
         }
         resize();
-        w.addEventListener('resize', resize);
+        // размеры читаем в кадре, когда раскладка уже посчитана: прямо в событии resize это заставило бы
+        // браузер считать всю страницу внеочередной длинной задачей
+        var onResize = function () { w.requestAnimationFrame(resize); };
+        w.addEventListener('resize', onResize);
 
 
-        // плоская точка, как у всех частиц сайта
+        // точка с тем же градиентом сверху вниз, что у текста и кнопок (--grad)
         function drawDot(cx, cy, r) {
             if (r < .3) return;
-            ctx.fillStyle = '#077a74';
+            var g = ctx.createLinearGradient(0, cy - r, 0, cy + r);
+            g.addColorStop(0, '#02726e'); g.addColorStop(1, '#003c3a');
+            ctx.fillStyle = g;
             ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.2832); ctx.fill();
         }
 
@@ -294,14 +380,22 @@
             // перестройка слоёв в этот момент не попадает на движение
             setTimeout(function () {
                 finished = true;
-                w.removeEventListener('resize', resize);
+                w.removeEventListener('resize', onResize);
                 html.classList.add('is-done');
                 root.parentNode && root.parentNode.removeChild(root);
             }, reduce ? 400 : 2500);
         }
 
         renderNumber(0);
-        w.requestAnimationFrame(frame);
+        // точки и проценты стартуют, когда видеокарта готова: пауза приходится на «0», а не на середину движения
+        var begun = false;
+        begin = function () {
+            if (begun) return;
+            begun = true;
+            t0 = last = now();
+            w.requestAnimationFrame(frame);
+        };
+        setTimeout(begin, 1500); // страница читается слишком долго — не ждём
     })();
     </script>
 
@@ -315,12 +409,25 @@
                     <span class="link-roll" data-text="Услуги">Услуги</span>
                     <svg class="header__chevron" width="20" height="20" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M24 12L16.7071 19.2929C16.3166 19.6834 15.6834 19.6834 15.2929 19.2929L8 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 </button>
+                <!-- Карточки разделов услуг -->
                 <div class="dropdown" id="services-menu">
-                    <ul class="dropdown__list">
-                        <li><a class="dropdown__item" href="/qc/mutual-funds/"><span>Mutual Funds</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
-                        <li><a class="dropdown__item" href="/qc/private-equity-funds/"><span>Private Equity Funds</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
-                        <li><a class="dropdown__item" href="/qc/strategies/"><span>Стратегии</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
-                        <li><a class="dropdown__item" href="/qc/other-services/"><span>Прочие услуги</span><i aria-hidden="true"><svg><use href="#i-chevron"/></svg></i></a></li>
+                    <ul class="dropdown__grid">
+                        <li><a class="dropdown__card" href="/qc/mutual-funds/" data-ico="hex">
+                            <span class="dropdown__name">Mutual Funds</span><svg class="dropdown__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
+                            <svg class="dropdown__ico" viewBox="-8 -8 362 362" fill="none" aria-hidden="true"><path class="dd-ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/><g class="dd-fig"><g data-rot><path class="dd-dash" pathLength="600" d="M122.5 85.532H223.5L274 173L223.5 260.468H122.5L72 173Z"/></g></g><g data-ball="0" transform="translate(173 173)"><circle class="dd-ball" r="17"/></g></svg>
+                        </a></li>
+                        <li><a class="dropdown__card" href="/qc/private-equity-funds/" data-ico="sq3">
+                            <span class="dropdown__name">Private Equity Funds</span><svg class="dropdown__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
+                            <svg class="dropdown__ico" viewBox="-8 -8 362 362" fill="none" aria-hidden="true"><path class="dd-ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/><g class="dd-fig"><path class="dd-dash" pathLength="800" d="M77 77H173V173H77ZM173 173H269V269H173Z"/></g><g data-ball="0" transform="translate(77 77)"><circle class="dd-ball" r="17"/></g><g data-ball="1" transform="translate(173 173)"><circle class="dd-ball" r="17"/></g><g data-ball="2" transform="translate(269 269)"><circle class="dd-ball" r="17"/></g></svg>
+                        </a></li>
+                        <li><a class="dropdown__card" href="/qc/strategies/" data-ico="sq2">
+                            <span class="dropdown__name">Стратегии</span><svg class="dropdown__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
+                            <svg class="dropdown__ico" viewBox="-8 -8 362 362" fill="none" aria-hidden="true"><path class="dd-ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/><g class="dd-fig"><path class="dd-dash" pathLength="440" d="M118 118H228V228H118Z"/></g><g data-ball="0" transform="translate(228 118)"><circle class="dd-ball" r="17"/></g><g data-ball="1" transform="translate(118 228)"><circle class="dd-ball" r="17"/></g></svg>
+                        </a></li>
+                        <li><a class="dropdown__card" href="/qc/other-services/" data-ico="orbit">
+                            <span class="dropdown__name">Прочие услуги</span><svg class="dropdown__arrow" viewBox="0 0 20 20" aria-hidden="true"><use href="#i-chevron"/></svg>
+                            <svg class="dropdown__ico" viewBox="-8 -8 362 362" fill="none" aria-hidden="true"><path class="dd-ring" pathLength="1" d="M173 3a170 170 0 1 1 0 340a170 170 0 1 1 0-340"/><g data-rot><g data-ball="0" transform="translate(317.2 263.1)"><circle class="dd-ball" r="24"/></g><g data-ball="1" transform="translate(28.8 82.9)"><circle class="dd-ball" r="12"/></g></g></svg>
+                        </a></li>
                     </ul>
                 </div>
             </div>
@@ -352,18 +459,29 @@
     <!-- Мобильное меню -->
     <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
         <nav class="mobile-menu__nav container" aria-label="Мобильное меню">
-            <a href="/qc/about-us/">О нас</a>
-            <a href="/qc/mutual-funds/">Mutual Funds</a>
-            <a href="/qc/private-equity-funds/">Private Equity Funds</a>
-            <a href="/qc/strategies/">Стратегии</a>
-            <a href="/qc/other-services/">Прочие услуги</a>
-            <a href="/qc/blog/">Блог</a>
-            <a href="/qc/academy/">Академия</a>
-            <a href="/qc/contacts/">Контакты</a>
+            <a class="mobile-menu__link" href="/qc/about-us/">О нас</a>
+            <a class="mobile-menu__link" href="/qc/blog/">Блог</a>
+            <!-- «Услуги» раскрываются: на телефоне список, на планшете карточки (стрелки и фигуры берёт из шапки main.js) -->
+            <div class="mobile-menu__group">
+                <button class="mobile-menu__link mobile-menu__more" type="button" aria-expanded="false" aria-controls="mobile-services">
+                    <span>Услуги</span>
+                    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M24 12L16.7071 19.2929C16.3166 19.6834 15.6834 19.6834 15.2929 19.2929L8 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </button>
+                <div class="mobile-menu__sub" id="mobile-services">
+                    <ul class="mobile-menu__cards">
+                        <li><a class="mobile-menu__card" href="/qc/mutual-funds/"><span>Mutual Funds</span></a></li>
+                        <li><a class="mobile-menu__card" href="/qc/private-equity-funds/"><span>Private Equity Funds</span></a></li>
+                        <li><a class="mobile-menu__card" href="/qc/strategies/"><span>Стратегии</span></a></li>
+                        <li><a class="mobile-menu__card" href="/qc/other-services/"><span>Прочие услуги</span></a></li>
+                    </ul>
+                </div>
+            </div>
+            <a class="mobile-menu__link" href="/qc/academy/">Академия</a>
+            <a class="mobile-menu__link" href="/qc/contacts/">Контакты</a>
         </nav>
         <div class="mobile-menu__foot container">
-            <button class="mobile-menu__cta" type="button" data-open-contact>Связаться с нами</button>
-            <span class="mobile-menu__langs"><a href="/qc/en/academy/portfolio/" hreflang="en">en</a> / <a href="/qc/academy/portfolio/" class="is-active" aria-current="true" hreflang="ru">ru</a></span>
+            <span class="mobile-menu__langs"><a href="/qc/en/academy/portfolio/" hreflang="en">en</a><a href="/qc/academy/portfolio/" class="is-active" aria-current="true" hreflang="ru">ru</a></span>
+            <button class="mobile-menu__cta" type="button" data-open-contact><span>Связаться с нами</span><svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
         </div>
     </div>
 
@@ -391,7 +509,7 @@
                     </div>
                 </div>
             </div>
-            <div class="ac-hero__media ac-hero__media--course2" data-ac-parallax-box>
+            <div class="ac-hero__media ac-hero__media--course2" data-reveal-hold="720" data-ac-parallax-box>
                 <picture>
                     <source media="(max-width: 600px)" srcset="/qc/assets/img/academy/course-hero-sm.webp">
                     <img class="ac-hero__img" data-ac-parallax src="/qc/assets/img/academy/course-hero.webp" alt="Инвестор с планшетом изучает финансовый отчёт" width="2400" height="1601" decoding="async" fetchpriority="high" style="object-position:60% 55%">
@@ -475,56 +593,56 @@
                     </div>
                     <div class="ac-prog__main">
                         <ul class="ac-acc">
-                            <li class="ac-acc__item is-open" data-reveal="row">
-                                <button class="ac-acc__head" type="button" aria-expanded="true" aria-controls="pp-1"><span>Знакомство с&nbsp;инструментами на&nbsp;финансовом рынке</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                            <li class="ac-acc__item" data-reveal="row">
+                                <button class="ac-acc__head" type="button" aria-expanded="false" aria-controls="pp-1"><span>Знакомство с&nbsp;инструментами на&nbsp;финансовом рынке</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                                 <div class="ac-acc__panel" id="pp-1"><div class="ac-acc__inner"><div class="ac-acc__content">
                                     <p>Познакомитесь с&nbsp;инструментами на&nbsp;финансовых рынках и&nbsp;профессиональной терминологией. Узнаете, как устроен фондовый рынок. Научитесь ориентироваться в&nbsp;сводных индексах, таких как Dow Jones и&nbsp;S&amp;P&nbsp;500.</p>
                                 </div></div></div>
                             </li>
-                            <li class="ac-acc__item is-open" data-reveal="row">
-                                <button class="ac-acc__head" type="button" aria-expanded="true" aria-controls="pp-2"><span>Оценка облигаций</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                            <li class="ac-acc__item" data-reveal="row">
+                                <button class="ac-acc__head" type="button" aria-expanded="false" aria-controls="pp-2"><span>Оценка облигаций</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                                 <div class="ac-acc__panel" id="pp-2"><div class="ac-acc__inner"><div class="ac-acc__content">
                                     <p>Узнаете, от&nbsp;чего зависит стоимость облигаций и&nbsp;познакомитесь с&nbsp;концепцией временной ценности денег.</p>
                                 </div></div></div>
                             </li>
-                            <li class="ac-acc__item is-open" data-reveal="row">
-                                <button class="ac-acc__head" type="button" aria-expanded="true" aria-controls="pp-3"><span>Ценообразование акций</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                            <li class="ac-acc__item" data-reveal="row">
+                                <button class="ac-acc__head" type="button" aria-expanded="false" aria-controls="pp-3"><span>Ценообразование акций</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                                 <div class="ac-acc__panel" id="pp-3"><div class="ac-acc__inner"><div class="ac-acc__content">
                                     <p>Получите представление о&nbsp;ценообразовании на&nbsp;рынке акций и&nbsp;познакомитесь с&nbsp;моделями для их&nbsp;оценки.</p>
                                 </div></div></div>
                             </li>
-                            <li class="ac-acc__item is-open" data-reveal="row">
-                                <button class="ac-acc__head" type="button" aria-expanded="true" aria-controls="pp-4"><span>Диверсификация портфеля и&nbsp;управление рисками</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                            <li class="ac-acc__item" data-reveal="row">
+                                <button class="ac-acc__head" type="button" aria-expanded="false" aria-controls="pp-4"><span>Диверсификация портфеля и&nbsp;управление рисками</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                                 <div class="ac-acc__panel" id="pp-4"><div class="ac-acc__inner"><div class="ac-acc__content">
                                     <p>Узнаете, как в&nbsp;финансах оценивается риск и&nbsp;научитесь им&nbsp;управлять.</p>
                                 </div></div></div>
                             </li>
-                            <li class="ac-acc__item is-open" data-reveal="row">
-                                <button class="ac-acc__head" type="button" aria-expanded="true" aria-controls="pp-5"><span>Практическая сессия</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                            <li class="ac-acc__item" data-reveal="row">
+                                <button class="ac-acc__head" type="button" aria-expanded="false" aria-controls="pp-5"><span>Практическая сессия</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                                 <div class="ac-acc__panel" id="pp-5"><div class="ac-acc__inner"><div class="ac-acc__content">
                                     <p>Будем выполнять практические задания, учиться анализировать и&nbsp;оценивать акции и&nbsp;облигации.</p>
                                 </div></div></div>
                             </li>
-                            <li class="ac-acc__item is-open" data-reveal="row">
-                                <button class="ac-acc__head" type="button" aria-expanded="true" aria-controls="pp-6"><span>Макроэкономические факторы</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                            <li class="ac-acc__item" data-reveal="row">
+                                <button class="ac-acc__head" type="button" aria-expanded="false" aria-controls="pp-6"><span>Макроэкономические факторы</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                                 <div class="ac-acc__panel" id="pp-6"><div class="ac-acc__inner"><div class="ac-acc__content">
                                     <p>Научитесь понимать влияние макроэкономических факторов на&nbsp;фондовый рынок.</p>
                                 </div></div></div>
                             </li>
-                            <li class="ac-acc__item is-open" data-reveal="row">
-                                <button class="ac-acc__head" type="button" aria-expanded="true" aria-controls="pp-7"><span>Принципы стоимостного инвестирования</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                            <li class="ac-acc__item" data-reveal="row">
+                                <button class="ac-acc__head" type="button" aria-expanded="false" aria-controls="pp-7"><span>Принципы стоимостного инвестирования</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                                 <div class="ac-acc__panel" id="pp-7"><div class="ac-acc__inner"><div class="ac-acc__content">
                                     <p>Познакомитесь с&nbsp;базовыми принципами стоимостного инвестирования и&nbsp;узнаете, какие ошибки часто совершают инвесторы.</p>
                                 </div></div></div>
                             </li>
-                            <li class="ac-acc__item is-open" data-reveal="row">
-                                <button class="ac-acc__head" type="button" aria-expanded="true" aria-controls="pp-8"><span>Текущая ситуация на&nbsp;фондовом рынке</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                            <li class="ac-acc__item" data-reveal="row">
+                                <button class="ac-acc__head" type="button" aria-expanded="false" aria-controls="pp-8"><span>Текущая ситуация на&nbsp;фондовом рынке</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                                 <div class="ac-acc__panel" id="pp-8"><div class="ac-acc__inner"><div class="ac-acc__content">
                                     <p>Узнаете, как теория работает на&nbsp;практике и&nbsp;поймёте текущее состояние фондового рынка.</p>
                                 </div></div></div>
                             </li>
-                            <li class="ac-acc__item is-open" data-reveal="row">
-                                <button class="ac-acc__head" type="button" aria-expanded="true" aria-controls="pp-9"><span>Сессия вопрос-ответ</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                            <li class="ac-acc__item" data-reveal="row">
+                                <button class="ac-acc__head" type="button" aria-expanded="false" aria-controls="pp-9"><span>Сессия вопрос-ответ</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                                 <div class="ac-acc__panel" id="pp-9"><div class="ac-acc__inner"><div class="ac-acc__content">
                                     <p>Обсудим все вопросы, которые возникли в&nbsp;процессе курса.</p>
                                 </div></div></div>
@@ -583,12 +701,12 @@
                 </div>
                 <div class="ac-author__body">
                     <div class="ac-author__info" data-reveal="fade">
-                        <h3 class="ac-exp__name">Мейiржан Аблаев</h3>
+                        <h3 class="ac-exp__name">Нурлан Токтаров</h3>
                         <p class="ac-exp__role">Портфельный менеджер</p>
-                        <p class="ac-exp__bio">Окончил бакалавриат Nazarbayev University и&nbsp;магистратуру KBTU. Отвечает за формирование портфелей, управление рисками, аллокацию активов и&nbsp;реализацию инвестиционных стратегий, основанных на&nbsp;фундаментальном анализе с&nbsp;учётом макроэкономических факторов.</p>
+                        <p class="ac-exp__bio">Отвечает за&nbsp;формирование портфелей, управление рисками, аллокацию активов и&nbsp;реализацию инвестиционных стратегий, основанных на&nbsp;фундаментальном анализе с&nbsp;учётом макроэкономических факторов.</p>
                     </div>
                     <div class="ac-author__photo" data-reveal="clip" data-ac-parallax-box>
-                        <img data-ac-parallax src="/qc/assets/img/team/team-5.webp" alt="Мейiржан Аблаев, портфельный менеджер Quantum Capital" style="object-position:center 12%" loading="lazy" decoding="async">
+                        <img data-ac-parallax src="/qc/assets/img/team/team-5-art.webp" width="831" height="1247" alt="Нурлан Токтаров, портфельный менеджер Quantum Capital" style="object-position:center 12%" loading="lazy" decoding="async">
                     </div>
                 </div>
             </div>
@@ -604,32 +722,32 @@
                 <span class="rule ac-faq__rule" data-reveal="rule"></span>
                 <div class="ac-faq__body">
                     <ul class="ac-acc ac-acc--light">
-                        <li class="ac-acc__item is-open" data-reveal="row">
-                            <button class="ac-acc__head" type="button" aria-expanded="true" aria-controls="pf-1"><span>Я никогда не&nbsp;занимался инвестированием на&nbsp;фондовом рынке, у&nbsp;меня получится?</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                        <li class="ac-acc__item" data-reveal="row">
+                            <button class="ac-acc__head" type="button" aria-expanded="false" aria-controls="pf-1"><span>Я никогда не&nbsp;занимался инвестированием на&nbsp;фондовом рынке, у&nbsp;меня получится?</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                             <div class="ac-acc__panel" id="pf-1"><div class="ac-acc__inner"><div class="ac-acc__content">
                                 <p>Конечно. Программа построена так, чтобы интенсивно обучить новичка принципам инвестирования.</p>
                             </div></div></div>
                         </li>
-                        <li class="ac-acc__item is-open" data-reveal="row">
-                            <button class="ac-acc__head" type="button" aria-expanded="true" aria-controls="pf-2"><span>Смогу&nbsp;ли я после обучения самостоятельно сформировать портфель?</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                        <li class="ac-acc__item" data-reveal="row">
+                            <button class="ac-acc__head" type="button" aria-expanded="false" aria-controls="pf-2"><span>Смогу&nbsp;ли я после обучения самостоятельно сформировать портфель?</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                             <div class="ac-acc__panel" id="pf-2"><div class="ac-acc__inner"><div class="ac-acc__content">
                                 <p>Да. Сформировать портфель будет несложно. При этом важно научиться грамотно им управлять, а&nbsp;для этого необходимы определенные знания, которые вы&nbsp;получите на&nbsp;этом курсе.</p>
                             </div></div></div>
                         </li>
-                        <li class="ac-acc__item is-open" data-reveal="row">
-                            <button class="ac-acc__head" type="button" aria-expanded="true" aria-controls="pf-3"><span>Выдаете&nbsp;ли вы документы об&nbsp;окончании курса?</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                        <li class="ac-acc__item" data-reveal="row">
+                            <button class="ac-acc__head" type="button" aria-expanded="false" aria-controls="pf-3"><span>Выдаете&nbsp;ли вы документы об&nbsp;окончании курса?</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                             <div class="ac-acc__panel" id="pf-3"><div class="ac-acc__inner"><div class="ac-acc__content">
                                 <p>Да, в&nbsp;конце обучения вы&nbsp;получите сертификат о&nbsp;прохождении курса.</p>
                             </div></div></div>
                         </li>
-                        <li class="ac-acc__item is-open" data-reveal="row">
-                            <button class="ac-acc__head" type="button" aria-expanded="true" aria-controls="pf-4"><span>Когда старт обучения?</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                        <li class="ac-acc__item" data-reveal="row">
+                            <button class="ac-acc__head" type="button" aria-expanded="false" aria-controls="pf-4"><span>Когда старт обучения?</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                             <div class="ac-acc__panel" id="pf-4"><div class="ac-acc__inner"><div class="ac-acc__content">
                                 <p>Обучение проводится по&nbsp;факту укомплектования групп. Одна группа до&nbsp;10&nbsp;человек. Время обучения согласовывается с&nbsp;участниками курса.</p>
                             </div></div></div>
                         </li>
-                        <li class="ac-acc__item is-open" data-reveal="row">
-                            <button class="ac-acc__head" type="button" aria-expanded="true" aria-controls="pf-5"><span>Как оплатить обучение?</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+                        <li class="ac-acc__item" data-reveal="row">
+                            <button class="ac-acc__head" type="button" aria-expanded="false" aria-controls="pf-5"><span>Как оплатить обучение?</span><svg class="ac-acc__icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
                             <div class="ac-acc__panel" id="pf-5"><div class="ac-acc__inner"><div class="ac-acc__content">
                                 <p>Оплаты принимаем через систему мобильных платежей KaspiBank, KaspiPay.</p>
                             </div></div></div>
@@ -674,34 +792,34 @@
         <div class="container footer__inner">
             <div class="footer__col footer__col--main">
                 <a href="/qc/" class="footer__brand" data-reveal="lines"><span class="line"><span>Quantum Capital</span></span></a>
-                <p class="footer__muted">© 2025 Quantum Capital. Все права защищены</p>
-                <ul class="footer__social">
-                    <li><a class="footer__muted" href="https://www.instagram.com/quantumcapitalkz/" target="_blank" rel="noopener">Instagram</a></li>
-                    <li><a class="footer__muted" href="https://www.youtube.com/@qc_kz" target="_blank" rel="noopener">Youtube</a></li>
-                    <li><a class="footer__muted" href="https://api.whatsapp.com/send?phone=77054033737" target="_blank" rel="noopener">WhatsApp</a></li>
-                    <li><a class="footer__muted" href="https://www.linkedin.com/company/quantum-capital-ltd/" target="_blank" rel="noopener">LinkedIn</a></li>
+                <p class="footer__muted" data-reveal="fade">© 2027 Quantum Capital. Все права защищены</p>
+                <ul class="footer__social" data-reveal="fade">
+                    <li><a class="footer__muted" href="#"><span class="link-roll" data-text="Instagram">Instagram</span></a></li>
+                    <li><a class="footer__muted" href="#"><span class="link-roll" data-text="Youtube">Youtube</span></a></li>
+                    <li><a class="footer__muted" href="#"><span class="link-roll" data-text="WhatsApp">WhatsApp</span></a></li>
+                    <li><a class="footer__muted" href="#"><span class="link-roll" data-text="LinkedIn">LinkedIn</span></a></li>
                 </ul>
             </div>
             <div class="footer__col">
-                <h2 class="footer__heading">Страницы</h2>
-                <ul class="footer__menu">
-                    <li><a href="/qc/about-us/">О компании</a></li>
-                    <li><a href="/qc/blog/">Блог</a></li>
-                    <li><a href="/qc/academy/">Академия</a></li>
-                    <li><a href="/qc/contacts/">Контакты</a></li>
-                    <li><a href="/qc/strategies/">Стратегии</a></li>
-                    <li><a href="/qc/mutual-funds/">Фонды</a></li>
-                    <li><a href="/qc/machine-learning/">Машинное обучение</a></li>
+                <h2 class="footer__heading" data-reveal="fade">Страницы</h2>
+                <ul class="footer__menu" data-reveal="fade">
+                    <li><a href="/qc/about-us/"><span class="link-roll" data-text="О компании">О компании</span></a></li>
+                    <li><a href="/qc/blog/"><span class="link-roll" data-text="Блог">Блог</span></a></li>
+                    <li><a href="/qc/academy/"><span class="link-roll" data-text="Академия">Академия</span></a></li>
+                    <li><a href="/qc/contacts/"><span class="link-roll" data-text="Контакты">Контакты</span></a></li>
+                    <li><a href="/qc/strategies/"><span class="link-roll" data-text="Стратегии">Стратегии</span></a></li>
+                    <li><a href="/qc/mutual-funds/"><span class="link-roll" data-text="Фонды">Фонды</span></a></li>
+                    <li><a href="/qc/machine-learning/"><span class="link-roll" data-text="Машинное обучение">Машинное обучение</span></a></li>
                 </ul>
-                <a class="footer__muted footer__bottom" href="/qc/privacy-policy/">Политика конфиденциальности</a>
+                <a class="footer__muted footer__bottom" data-reveal="fade" href="/qc/privacy-policy/"><span class="link-roll" data-text="Политика конфиденциальности">Политика конфиденциальности</span></a>
             </div>
             <div class="footer__col">
-                <h2 class="footer__heading">Контакты</h2>
-                <ul class="footer__menu">
-                    <li><a href="https://go.2gis.com/duDol" target="_blank" rel="noopener">Астана<br>Мангилик Ел 55/20 офис 246</a></li>
-                    <li><a href="https://go.2gis.com/sFMVP" target="_blank" rel="noopener">Алматы<br>ул. Ходжанова, 2/2, 7 этаж, офис 22</a></li>
+                <h2 class="footer__heading" data-reveal="fade">Контакты</h2>
+                <ul class="footer__menu" data-reveal="fade">
+                    <li><a class="footer__addr" href="#">Астана<br>пр-т Лазурный 12/4 офис 305</a></li>
+                    <li><a class="footer__addr" href="#">Алматы<br>ул. Облачная, 5/3, 4 этаж, офис 17</a></li>
                 </ul>
-                <a class="footer__muted footer__bottom" href="https://bymoroz.com/" target="_blank" rel="noopener">Website by MOROZ</a>
+                <a class="footer__muted footer__bottom" data-reveal="fade" href="https://bymoroz.com/" target="_blank" rel="noopener"><span class="link-roll" data-text="Website by MOROZ">Website by MOROZ</span></a>
             </div>
         </div>
     </footer>
@@ -722,7 +840,7 @@
                 <label class="field"><input type="email" name="mail" required autocomplete="email" placeholder=" "><span>Ваш email</span></label>
                 <label class="field field--area"><textarea name="message" rows="3" placeholder=" "></textarea><span>Сообщение</span></label>
                 <div class="form__row">
-                    <label class="file"><input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.rtf,.jpg,.jpeg,.png,.webp"><svg aria-hidden="true"><use href="#i-clip"/></svg><span class="file__txt">Прикрепить файл</span></label>
+                    <label class="file"><input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.rtf,.jpg,.jpeg,.png,.webp"><svg aria-hidden="true"><use href="#i-cloud"/></svg><span class="file__txt">Прикрепить файл</span></label>
                     <label class="check"><input type="checkbox" name="accept" checked required><i></i><span>Даю согласие на обработку <a href="/qc/privacy-policy/">персональных данных</a></span></label>
                 </div>
                 <div class="form__row form__row--send">
@@ -738,9 +856,14 @@
 
     <!-- Спрайт иконок: одна копия градиентов и путей вместо десятков дублей с одинаковыми id -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs><linearGradient id="dd-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="346"><stop stop-color="#02726e"/><stop offset="1" stop-color="#003c3a"/></linearGradient><linearGradient id="dot-grad" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#02726e"/><stop offset="1" stop-color="#003c3a"/></linearGradient></defs><!-- фигуры в меню «Услуги»; dot-grad — заливка точек в рисунках, см. блок «ТОЧКА» в style.css -->
         <symbol id="i-chevron" viewBox="0 0 20 20"><path d="M7.5 15L12.5 10L7.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
         <symbol id="i-chevron-left" viewBox="0 0 20 20"><path d="M12.5 15L7.5 10L12.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5H6.5a4.5 4.5 0 01-.6-8.96A6 6 0 0117.6 8.1 5.2 5.2 0 0117.5 18.5H17M12 11.5v8m0 0l-3-3m3 3l3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol><!-- файл в форме «Связаться с нами» -->
         <symbol id="i-clip" viewBox="0 0 24 24"><path d="M21 11.5l-8.5 8.5a5 5 0 01-7-7L14 4.5a3.3 3.3 0 014.7 4.7l-8.5 8.5a1.7 1.7 0 01-2.4-2.4L15.5 7.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
     </svg>
+    <!-- прогрев видеокарты — кадром позже первой отрисовки: сначала на экране «0%», потом прогрев (пока стоит «0»),
+         иначе первый кадр ждёт подготовки всех программ рисования -->
+    <script>(function (w) { var run = function () { w.QC_warm && QC_warm(); }; if (w.requestAnimationFrame) requestAnimationFrame(function () { requestAnimationFrame(run); }); else run(); })(window);</script>
 </body>
 </html>

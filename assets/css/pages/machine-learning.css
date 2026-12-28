@@ -56,7 +56,7 @@
 /* ---------- График ---------- */
 .ml-chart { position: relative; margin: 4.69vw 0 0; }
 .ml-legend { position: absolute; z-index: 2; left: 0; top: 6.2vw; display: flex; flex-direction: column; gap: 1.04vw; }
-.ml-legend__item { display: flex; align-items: center; gap: .63vw; font-size: .83vw; line-height: 1.2; color: rgba(68, 68, 68, .88); }
+.ml-legend__item { display: flex; align-items: center; gap: .63vw; font-size: var(--fs-small); line-height: 1.2; color: rgba(68, 68, 68, .88); }
 .ml-legend__item i {
     position: relative;
     flex: none;
@@ -73,7 +73,7 @@
     background: #444;
 }
 .ml-legend__item--qc i { border-color: var(--c-green); }
-.ml-legend__item--qc i::after { background: var(--dot); }
+.ml-legend__item--qc i::after { background: var(--grad); }
 
 /* высота рисунка: от верха маркеров до базовой линии; столбики занимают --bars от неё */
 .ml-chart__plot { --bars: .912; position: relative; height: 27.76vw; margin: 0 .1vw 0 .42vw; }
@@ -82,8 +82,9 @@
 .js .ml-chart__base { transform: scaleX(0); }
 .js .ml-chart.is-in .ml-chart__base { transform: scaleX(1); transition: transform 1.6s var(--ease-io); }
 
-.ml-mark { --x: 68.18%; --h: 96.6%; position: absolute; left: var(--x); bottom: 0; height: var(--h); width: 0; }
-.ml-mark--sp { --x: 58.95%; --h: 79.4%; }
+/* --x, --h и --h-sm ставит machine-learning.js по таблице */
+.ml-mark { position: absolute; left: var(--x); bottom: 0; height: var(--h); width: 0; }
+.ml-mark[hidden], .ml-chart[hidden] { display: none; }
 .ml-mark__line { position: absolute; left: -.5px; bottom: 0; top: 0; width: 1px; background: #444; transform-origin: center bottom; }
 .ml-mark--qc .ml-mark__line { left: -1px; width: 2px; background: linear-gradient(180deg, #02726e, #003c3a); }
 .ml-mark__dot {
@@ -97,14 +98,14 @@
 }
 .ml-mark__dot::after { content: ""; position: absolute; left: 50%; top: 50%; margin: calc(var(--marker) / -2) 0 0 calc(var(--marker) / -2); background: #444; }
 .ml-mark--qc .ml-mark__dot { border-color: var(--c-green); }
-.ml-mark--qc .ml-mark__dot::after { background: var(--dot); }
+.ml-mark--qc .ml-mark__dot::after { background: var(--grad); }
 .ml-mark__tag {
     position: absolute;
     left: 1.35vw; top: 0;
     padding: .21vw .63vw;
     border: 1px solid #444;
     border-radius: .63vw;
-    font-size: .83vw;
+    font-size: var(--fs-small);
     line-height: 1.2;
     color: #444;
     white-space: nowrap;
@@ -123,7 +124,7 @@
 .js .ml-chart.is-marked .ml-mark--qc .ml-mark__dot { transition-delay: .95s; }
 .js .ml-chart.is-marked .ml-mark--qc .ml-mark__tag { transition-delay: 1.1s; }
 
-.ml-chart__years { display: flex; justify-content: space-between; margin: .42vw .1vw 0 .42vw; font-size: .83vw; line-height: 1.2; color: rgba(68, 68, 68, .6); }
+.ml-chart__years { display: flex; justify-content: space-between; margin: .42vw .1vw 0 .42vw; font-size: var(--fs-small); line-height: 1.2; color: rgba(68, 68, 68, .6); }
 
 /* ---------- Адаптив ---------- */
 @media (max-width: 1366px) {
@@ -141,10 +142,10 @@
     .ml-stat__btn { margin-top: 1.46vw; min-width: 18.52vw; }
     .ml-chart { margin-top: 2.93vw; }
     .ml-legend { top: 8.6vw; gap: 1.46vw; }
-    .ml-legend__item { gap: .88vw; font-size: 1.17vw; }
-    .ml-mark__tag { left: 1.9vw; padding: .29vw .88vw; border-radius: .88vw; font-size: 1.17vw; }
+    .ml-legend__item { gap: .88vw; font-size: var(--fs-small); }
+    .ml-mark__tag { left: 1.9vw; padding: .29vw .88vw; border-radius: .88vw; font-size: var(--fs-small); }
     .ml-chart__plot { height: 38.95vw; margin-left: .29vw; }
-    .ml-chart__years { font-size: 1.17vw; margin-top: .59vw; }
+    .ml-chart__years { font-size: var(--fs-small); margin-top: .59vw; }
 }
 
 @media (max-width: 1024px) {
@@ -161,28 +162,33 @@
 
     .ml-res__top { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
     .ml-res__head { display: contents; }
-    .ml-res__head .ac-title { grid-column: 1 / -1; margin-bottom: 40px; }
-    .ml-res__pdf { grid-column: 2; grid-row: 2; margin: 0; align-self: start; font-size: 20px; }
-    .ml-stats { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; row-gap: 16px; width: auto; }
-    .ml-stat { grid-column: 1; }
-    .ml-stat--cta { grid-column: 2; grid-row: 2 / span 2; align-self: end; margin: 0; }
-    .ml-stat__num { font-size: 32px; }
+    /* как на исходном сайте: ссылка под заголовком, цифры по две в ряд, «Остались вопросы?» — под второй */
+    .ml-res__head .ac-title { grid-column: 1 / -1; margin-bottom: 32px; }
+    .ml-res__pdf { grid-column: 1 / -1; margin: 0 0 64px; justify-self: start; font-size: 16px; }
+    .ml-stats { grid-column: 1 / -1; display: grid; grid-template-columns: 312px 1fr; column-gap: 16px; row-gap: 16px; width: auto; }
+    .ml-stat--cta { margin: 0; }
+    .ml-stat__num { font-size: 32px; letter-spacing: -.03em; }
     .ml-stat__txt { margin-top: 16px; max-width: 312px; font-size: 16px; }
-    .ml-stat__q { font-size: 24px; }
-    .ml-stat__btn { margin-top: 16px; min-width: 253px; }
+    .ml-stat__q { font-size: 24px; letter-spacing: -.03em; }
+    .ml-stat__btn { margin-top: 16px; min-width: 261px; }
     .ml-chart { margin-top: 64px; }
     .ml-legend { top: 0; gap: 20px; }
     .ml-legend__item { gap: 12px; font-size: 16px; }
-    .ml-mark--qc { --x: 57%; }
-    .ml-mark--sp { --x: 33.4%; --h: 82.7%; }
+    /* метки стоят, как на исходном сайте: рядом (по датам из таблицы) подпись одной перечёркивала линия другой */
+    .ml-mark--qc { --x: 57% !important; }
+    .ml-mark--sp { --x: 33.4% !important; }
+    .ml-legend__item i, .ml-mark__dot { width: 35px; height: 35px; }
+    .ml-mark__dot { margin: -17.5px 0 0 -17.5px; }
+    .ml-legend__item i::after, .ml-mark__dot::after { width: 17px; height: 17px; margin: -8.5px 0 0 -8.5px; }
     .ml-mark__tag { left: 26px; padding: 4px 12px; border-radius: 12px; font-size: 16px; }
     .ml-chart__plot { height: 532px; max-height: 70vw; margin: 0 1px 0 2px; }
     .ml-chart__years { margin: 8px 1px 0 2px; font-size: 16px; }
 }
 
 @media (max-width: 600px) {
-    .ml-hero__inner { padding-top: calc(var(--header-h) + 36px); }
-    .ml-hero__deco { display: none; }
+    /* фигура справа вверху, заголовок под ней — как на исходном сайте и на «О нас» */
+    .ml-hero__deco { right: var(--gutter); top: calc(var(--header-h) + 24px); width: 28.75vw; }
+    .ml-hero__inner { padding-top: calc(var(--header-h) + 24px + 29.3vw + 44px); }
     .ml-hero .crumbs { margin-bottom: 16px; }
     .ml-hero__text { margin-top: 32px; font-size: 15px; }
 
@@ -194,7 +200,7 @@
     .ml-res__head .ac-title { order: 0; margin-bottom: 40px; }
     .ml-stat { order: 1; }
     .ml-stat + .ml-stat { margin-top: 16px; }
-    .ml-res__pdf { order: 2; margin-top: 16px; font-size: 14px; }
+    .ml-res__pdf { order: 2; margin: 16px 0 0; font-size: 14px; }
     .ml-stat--cta { order: 3; }
     .ml-stat__num { font-size: 20px; line-height: 1; letter-spacing: -.04em; }
     .ml-stat__txt { font-size: 14px; }
@@ -207,8 +213,13 @@
     .ml-chart__years { order: 2; font-size: 12px; }
     .ml-legend { position: static; order: 3; margin-top: 20px; gap: 12px; }
     .ml-legend__item { font-size: 12px; }
-    .ml-mark--qc { --x: 50.3%; --h: 97%; }
-    .ml-mark--sp { --x: 12.8%; --h: 54%; }
+    .ml-legend__item i, .ml-mark__dot { width: calc(var(--marker) * 3); height: calc(var(--marker) * 3); }
+    .ml-mark__dot { margin: calc(var(--marker) * -1.5) 0 0 calc(var(--marker) * -1.5); }
+    .ml-legend__item i::after, .ml-mark__dot::after { width: var(--marker); height: var(--marker); margin: calc(var(--marker) / -2) 0 0 calc(var(--marker) / -2); }
+    /* на телефоне места маркеров по макету: рядом они бы перекрыли подписи друг друга */
+    .ml-mark { height: var(--h-sm); }
+    .ml-mark--qc { left: 50.3%; }
+    .ml-mark--sp { left: 12.8%; }
     .ml-mark__tag { left: 20px; padding: 3px 10px; font-size: 12px; }
 }
 
